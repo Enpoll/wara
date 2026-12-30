@@ -1,5 +1,7 @@
 # Wara
 
+Demo en línea: https://enpoll.github.io/wara/
+
 Demo web estática de Wara para GitHub Pages.
 
 ## Publicación
