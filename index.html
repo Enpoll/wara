@@ -400,7 +400,34 @@ h1{font-size:clamp(38px,4vw,58px)}h2{font-size:23px}h3{font-size:19px}
 .feedbackbtn{display:flex;align-items:center;gap:7px;padding:8px 10px;border:1px solid var(--line);border-radius:22px;color:#c3c6c5}
 .feedbackbtn:hover{background:#ffffff0d}.feedbackbtn svg{width:17px;height:17px}
 @media(max-width:900px){.feedbackbtn span{display:none}}
-</style><div id="toast" class="toast" role="status"></div>
+</style><style>
+.waraassistant{position:fixed;right:24px;bottom:22px;z-index:45;font-family:inherit;color:#eceeeb;display:flex;flex-direction:column;align-items:flex-end;gap:12px}
+.assistanttoggle{display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:#e9ebe6;color:#25292a;border:1px solid #fff8;box-shadow:0 5px 20px #0005;cursor:pointer}
+.assistanttoggle:hover{background:#fff}.assistanttoggle svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.assistantpanel{width:min(390px,calc(100vw - 32px));height:min(500px,calc(100dvh - 105px));display:flex;flex-direction:column;background:#292e30;border:1px solid #535b5e;border-radius:22px;box-shadow:0 12px 40px #0006;overflow:hidden}
+.assistantpanel[hidden]{display:none}.assistanthead{display:flex;align-items:center;justify-content:space-between;padding:15px 17px;border-bottom:1px solid #ffffff20}
+.assistanthead b{font-size:17px}.assistanthead small{display:block;color:#abb2b2;font-size:12px;margin-top:3px}
+.assistantclose{background:transparent;border:0;color:#d8ddda;font-size:23px;cursor:pointer;padding:2px 7px;border-radius:8px}
+.assistantlog{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:16px}
+.assistantmsg{max-width:94%;padding:10px 12px;border-radius:14px;background:#3a4042;color:#eef0ed;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.45}
+.assistantmsg.user{align-self:flex-end;background:#dfe3dd;color:#25292a}
+.assistantactions{display:flex;gap:8px;margin-top:9px}.assistantactions button,.assistantform button{border:1px solid #697173;border-radius:10px;padding:7px 11px;background:#484e50;color:#f2f3f0;cursor:pointer;font:inherit}
+.assistantactions button:first-child,.assistantform button{background:#e4e7e1;color:#25292a;border-color:transparent}
+.assistantform{display:flex;gap:8px;padding:12px;border-top:1px solid #ffffff20}.assistantform input{flex:1;min-width:0;border:1px solid #555e60;background:#202527;color:#f1f2ef;padding:10px;border-radius:11px;font:inherit}
+.waraassistant button:focus-visible,.waraassistant input:focus-visible{outline:2px solid #b8cbc9;outline-offset:2px}
+@media(max-width:760px){.waraassistant{right:14px;bottom:14px}.assistanttoggle{width:48px;height:48px}}
+</style>
+<div class="waraassistant" id="waraassistant">
+  <section class="assistantpanel" id="assistantpanel" aria-label="Asistente de Wara" hidden>
+    <div class="assistanthead"><div><b>Asistente Wara</b><small>Comandos locales · Revisa antes de guardar</small></div><button type="button" class="assistantclose" id="assistantclose" aria-label="Cerrar asistente">×</button></div>
+    <div class="assistantlog" id="assistantlog" role="log" aria-live="polite"></div>
+    <form class="assistantform" id="assistantform"><input name="command" maxlength="400" autocomplete="off" aria-label="Escribe un comando" placeholder="Escribe un comando…"><button type="submit">Enviar</button></form>
+  </section>
+  <button type="button" class="assistanttoggle" id="assistanttoggle" aria-label="Abrir asistente Wara" aria-expanded="false" aria-controls="assistantpanel">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h15a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-5 3v-3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M8 10h.1m4 0h.1m4 0h.1"/></svg>
+  </button>
+</div>
+<div id="toast" class="toast" role="status"></div>
 <script>
 const $=id=>document.getElementById(id),icon=n=>'<svg aria-hidden="true"><use href="#i-'+n+'"></use></svg>';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1257,7 +1284,7 @@ $('linkchartform').onsubmit=async e=>{
   $('linkchartdlg').close();e.target.reset();render();toast('Gráfica vinculada');
 };
 
-const WARA_FEEDBACK_REPO="";
+const WARA_FEEDBACK_REPO='';
 function feedbackRepository(){
   // A build may supply an explicit owner/repository for a custom domain.
   if(typeof WARA_FEEDBACK_REPO==='string'&&/^[\w.-]+\/[\w.-]+$/.test(WARA_FEEDBACK_REPO))return WARA_FEEDBACK_REPO;
@@ -1289,6 +1316,138 @@ $('feedbackform').onsubmit=async e=>{
   }
 };
 
+// Local command assistant. Commands are reviewed before any workspace changes.
+function normalizeWaraCommand(s) {
+  return String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+}
+function parseWaraCommand(raw, now=today()) {
+  let text=String(raw).trim(), norm=normalizeWaraCommand(text);
+  const dayBefore=()=>{let d=new Date(now+'T12:00:00');d.setDate(d.getDate()-1);return dateISO(d)};
+  let date=/\bayer\b/.test(norm)?dayBefore():now;
+  let explicit=norm.match(/\b(\d{4}-\d{2}-\d{2})\b/);
+  if(explicit) {
+    let d=new Date(explicit[1]+'T12:00:00');
+    if(isNaN(d)||dateISO(d)!==explicit[1])return {error:'La fecha no es válida.'};
+    date=explicit[1];
+  }
+  const cleanDate=s=>s.replace(/\b(hoy|ayer|el \d{4}-\d{2}-\d{2}|\d{4}-\d{2}-\d{2})\b/gi,'').trim();
+  if(/^(ayuda|que puedes hacer|comandos|hola|hola wara)[.!?]*$/.test(norm))return {help:true};
+  let m=text.match(/^(?:a[ñn]ade|agrega|crea|anota|registra)\s+(?:un\s+)?(?:objetivo|proyecto)\s*[:\-]?\s+(.+)$/i);
+  if(m)return {kind:'goal',label:m[1].trim()};
+  m=text.match(/^(?:a[ñn]ade|agrega|crea|guarda|anota|registra)\s+(?:una\s+)?nota\s*[:\-]?\s+([\s\S]+)$/i);
+  if(m)return {kind:'note',label:m[1].trim()};
+  m=norm.match(/^(?:registra|marca|completa|hice|entrene|entrenamiento)\s+(?:el\s+)?(?:entrenamiento|ejercicio|dia de ejercicio)(?:\s+(?:de|del))?\s*(.*)$/);
+  if(m){
+    let days=['lunes','martes','miercoles','jueves','viernes','sabado','domingo'];
+    let named=days.findIndex(d=>new RegExp('\\b'+d+'\\b').test(m[1]));
+    if(named>=0){let d=new Date(now+'T12:00:00');d.setDate(d.getDate()-(d.getDay()+6)%7+named);date=dateISO(d)}
+    else if(m[1]&&!/^(hoy|ayer|\d{4}-\d{2}-\d{2})$/.test(m[1]))return {error:'Indica hoy, ayer, una fecha ISO o un día de esta semana.'};
+    return date>now?{error:'No se puede marcar un entrenamiento futuro.'}:{kind:'training',date};
+  }
+  m=norm.match(/^(?:(?:registra|anota|a[ñn]ade|agrega|hice|camine)\s+)?(\d+)\s+pasos\b(.*)$/);
+  if(!m)m=norm.match(/^(?:registra|anota|a[ñn]ade|agrega)\s+pasos\s*[:\-]?\s*(\d+)\b(.*)$/);
+  if(m){
+    let rest=m[2].trim();
+    if(rest&&!/^(hoy|ayer|\d{4}-\d{2}-\d{2})$/.test(rest))return {error:'Usa «registra 5000 pasos hoy».'};
+    let count=Number(m[1]);
+    return !Number.isSafeInteger(count)||date>now?{error:'Cantidad o fecha inválida.'}:{kind:'steps',count,date};
+  }
+  let money=norm.match(/^(?:registra|anota|a[ñn]ade|agrega|gaste|gasto|ingreso|recibi|cobre|ahorre|ahorro|deposite|retire)\s+/);
+  if(money){
+    let type=/\b(gaste|gasto)\b/.test(norm)?'Gasto':/\b(ingreso|recibi|cobre)\b/.test(norm)?'Ingreso':/\b(ahorre|ahorro|deposite)\b/.test(norm)?'Depósito':/\b(retire)\b/.test(norm)?'Retiro':null;
+    if(!type)return {error:'Indica gasto, ingreso, ahorro o retiro y el importe.'};
+    // Mask dates so a date can never be mistaken for an amount.
+    let amountText=text.replace(/\b\d{4}-\d{2}-\d{2}\b/g,s=>' '.repeat(s.length));
+    let amountMatch=amountText.match(/(?<![\d.,])\d+(?:[.,]\d{1,2})?(?![\d.,])/);
+    if(!amountMatch)return {error:'Falta el importe.'};
+    if(/[\d][.,]\d{3}/.test(amountText))return {error:'Escribe el importe sin separadores de miles, por ejemplo 1500,50.'};
+    let amount=Number(amountMatch[0].replace(',','.'));
+    if(!Number.isFinite(amount)||amount<=0)return {error:'El importe debe ser mayor que cero.'};
+    let rest=text.slice(amountMatch.index+amountMatch[0].length).trim();
+    rest=cleanDate(rest).replace(/^(DOP|USD|EUR|MXN|COP|ARS|CLP|PEN|GBP|pesos|d[oó]lares)\b\s*/i,'').replace(/^(en|por|de|para)\s+/i,'').trim();
+    let bank='Asistente';
+    let bm=rest.match(/\s+(?:con|desde)\s+(?:el\s+)?(?:banco\s+)?(.+)$/i);
+    if(bm){bank=bm[1].trim();rest=rest.slice(0,bm.index).trim()}
+    if(type==='Gasto'||type==='Ingreso'){
+      if(!rest)return {error:'Añade una descripción, por ejemplo «gasté 500 en comida».'};
+      return {kind:'entry',type,amount,label:rest,bank,date};
+    }
+    return {kind:'saving',type,amount,date};
+  }
+  return {error:'No reconocí el comando. Escribe «ayuda» para ver ejemplos.'};
+}
+function describeWaraCommand(c) {
+  if(c.kind==='entry')return c.type+' de '+money(c.amount)+' · '+c.label+' · '+c.bank+' · '+fmt(c.date);
+  if(c.kind==='saving')return c.type+' de ahorros · '+money(c.amount)+' · '+fmt(c.date);
+  if(c.kind==='steps')return 'Reemplazar el total de pasos de '+fmt(c.date)+' por '+c.count;
+  if(c.kind==='training')return 'Marcar entrenamiento · '+fmt(c.date);
+  if(c.kind==='goal')return 'Crear objetivo · '+c.label;
+  if(c.kind==='note')return 'Guardar nota de proyectos · '+c.label;
+  return '';
+}
+function applyWaraCommand(c) {
+  if(c.kind==='saving'&&c.type==='Retiro'&&c.amount>sums().saved)return 'El retiro supera los ahorros disponibles.';
+  if(c.kind==='entry'){
+    data.entries.unshift({id:uid(),type:c.type,label:c.label,amount:c.amount,bank:c.bank,date:c.date});
+    event('bank','Registró un '+c.type.toLowerCase()+': '+c.label);
+  }else if(c.kind==='saving'){
+    data.savings.unshift({id:uid(),type:c.type,amount:c.amount,date:c.date});event('bank',c.type+' de ahorros');
+  }else if(c.kind==='steps'){
+    data.stepLog[c.date]=c.count;event('fit','Registró '+c.count+' pasos · '+fmt(c.date));
+  }else if(c.kind==='training'){
+    data.days[c.date]=true;event('fit','Marcó entrenamiento · '+fmt(c.date));
+  }else if(c.kind==='goal'){
+    data.projects.push({id:uid(),label:c.label,notes:'',done:false,createdAt:new Date().toISOString()});event('projects','Añadió proyecto '+c.label);
+  }else if(c.kind==='note'){
+    event('projects',c.label);data.history[0].note=true;
+  }else return 'Comando desconocido.';
+  if(!save())return 'No se pudo guardar en el navegador.';
+  render();return null;
+}
+function initWaraAssistant() {
+  let root=document.getElementById('waraassistant'),toggle=document.getElementById('assistanttoggle'),
+    box=document.getElementById('assistantpanel'),log=document.getElementById('assistantlog'),
+    form=document.getElementById('assistantform'),input=form.elements.command;
+  data.commandAliases=data.commandAliases&&typeof data.commandAliases==='object'?data.commandAliases:{};
+  data.assistantUsage=data.assistantUsage&&typeof data.assistantUsage==='object'?data.assistantUsage:{};
+  function message(text,who='assistant'){
+    let el=document.createElement('div');el.className='assistantmsg '+who;el.textContent=text;log.append(el);log.scrollTop=log.scrollHeight;return el;
+  }
+  function open(show){box.hidden=!show;toggle.setAttribute('aria-expanded',String(show));if(show)input.focus();else toggle.focus()}
+  toggle.onclick=()=>open(box.hidden);
+  document.getElementById('assistantclose').onclick=()=>open(false);
+  root.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();open(false)}});
+  const examples={entry:'gasté 500 en comida',saving:'ahorré 300',steps:'registra 5000 pasos hoy',training:'marca entrenamiento martes',goal:'crea objetivo aprender japonés',note:'guarda nota estudié kanji'};
+  const help=()=> 'Prueba '+Object.keys(examples).sort((a,b)=>(data.assistantUsage[b]||0)-(data.assistantUsage[a]||0)).map(k=>'«'+examples[k]+'»').join(', ')+'. Puedes crear un atajo con «recuerda café como gasté 150 en café».';
+  message('Hola, soy el asistente de Wara. Preparo registros para que los revises antes de guardarlos. Escribe «ayuda» para ver ejemplos.');
+  form.onsubmit=e=>{
+    e.preventDefault();let raw=input.value.trim();if(!raw)return;input.value='';message(raw,'user');
+    // User-defined shortcuts are stored only in the current local profile.
+    let alias=raw.match(/^recuerda\s+(.+?)\s+como\s+(.+)$/i);
+    if(alias){
+      let name=normalizeWaraCommand(alias[1]),command=alias[2].trim(),parsed=parseWaraCommand(command);
+      if(!/^[\p{L}\p{N} _-]{1,60}$/u.test(name)||['__proto__','constructor','prototype'].includes(name)||parsed.error||parsed.help){message('El atajo debe tener un nombre y un comando válido.');return}
+      data.commandAliases[name]=command;save();message('Atajo guardado en este perfil: '+alias[1]+'.');return;
+    }
+    let command=Object.hasOwn(data.commandAliases,normalizeWaraCommand(raw))?data.commandAliases[normalizeWaraCommand(raw)]:raw;
+    let parsed=parseWaraCommand(command);
+    if(parsed.help){message(help());return}
+    if(parsed.error){message(parsed.error);return}
+    let el=message('Revisa este cambio antes de guardarlo.\n'+describeWaraCommand(parsed));
+    let actions=document.createElement('div');actions.className='assistantactions';
+    let accept=document.createElement('button'),cancel=document.createElement('button');
+    accept.type=cancel.type='button';accept.textContent='Guardar';cancel.textContent='Cancelar';
+    actions.append(accept,cancel);el.append(actions);
+    accept.onclick=()=>{
+      actions.remove();let err=applyWaraCommand(parsed);
+      if(!err){data.assistantUsage[parsed.kind]=(Number(data.assistantUsage[parsed.kind])||0)+1;save()}
+      message(err||'Guardado correctamente.');
+    };
+    cancel.onclick=()=>{actions.remove();message('Cambio cancelado.')};
+  };
+}
+
+initWaraAssistant();
 render();
 </script>
 </body></html>
