@@ -427,6 +427,23 @@ h1{font-size:clamp(38px,4vw,58px)}h2{font-size:23px}h3{font-size:19px}
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h15a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-5 3v-3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M8 10h.1m4 0h.1m4 0h.1"/></svg>
   </button>
 </div>
+<style>
+.mugirecordactions{display:inline-flex;align-items:center;gap:7px;flex-shrink:0}
+.mugirecordactions .trashbtn{display:inline-grid;place-items:center}
+#mugieditor{width:min(480px,calc(100vw - 28px));max-height:calc(100dvh - 32px);overflow:auto}
+#mugieditorfields{display:grid;gap:12px}#mugieditorfields label{display:grid;gap:5px;font-size:13px}
+#mugieditorfields input,#mugieditorfields select,#mugieditorfields textarea{width:100%;padding:9px;border:1px solid #596164;border-radius:9px;background:#222729;color:#f1f2ef;font:inherit}
+#mugieditorfields textarea{min-height:72px;resize:vertical}
+.mugieditoractions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.assistantchoices{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;max-height:200px;overflow:auto}
+.assistantchoices button{border:1px solid #697173;background:#484e50;color:#f2f3f0;border-radius:10px;padding:7px 9px;cursor:pointer;font:inherit;text-align:left}
+</style>
+<dialog id="mugieditor" aria-labelledby="mugieditortitle">
+  <div class="dialogtop"><h2 id="mugieditortitle">Modificar</h2></div>
+  <form id="mugieditorform"><div id="mugieditorfields"></div><p id="mugieditorerror" role="alert"></p>
+    <div class="mugieditoractions"><button type="button" class="action" id="mugieditorcancel">Cancelar</button><button class="action solid" id="mugieditorsubmit">Guardar cambios</button></div>
+  </form>
+</dialog>
 <div id="toast" class="toast" role="status"></div>
 <script>
 const $=id=>document.getElementById(id),icon=n=>'<svg aria-hidden="true"><use href="#i-'+n+'"></use></svg>';
@@ -493,10 +510,10 @@ function bank(){
 let t=sums(),type=sub===0?'Gasto':sub===1?'Ingreso':null;
 let head='<div class="statgrid">'+[['Ingresos',t.income],['Gastos',t.expense],['Ahorros',t.saved]].map(([l,v])=>'<div class="stat"><span class="hint">'+l+'</span><strong>'+money(v)+'</strong></div>').join('')+'</div>';
 if(sub===3)return head+panel('Registrar ahorro',form('saving','<label>Tipo<select name="type"><option>Depósito</option><option>Retiro</option></select></label>'+field('Importe','amount','number','min="0.01" step="0.01"')+field('Fecha','date','date','value="'+today()+'"')+submit('Guardar ahorro')+'<p class="noticebar">Los ahorros se suman al balance por separado. Registra aquí fondos que no hayas incluido también como ingresos.</p>'))+
-panel('Movimientos de ahorro',records(data.savings,e=>'<div class="record"><div><b>'+esc(e.type)+'</b><p class="hint">'+fmt(e.date)+'</p></div><b>'+money(e.amount)+'</b></div>'));
+panel('Movimientos de ahorro',records(data.savings,e=>'<div class="record"><div><b>'+esc(e.type)+'</b><p class="hint">'+fmt(e.date)+'</p></div><b>'+money(e.amount)+'</b>'+mugiRecordButtons('saving',e.id)+'</div>'));
 let a=data.entries.filter(e=>!type||e.type===type);
 let formHTML=type?panel('Registrar '+type.toLowerCase(),form('entry','<input type="hidden" name="type" value="'+type+'">'+field('Descripción','label','text','maxlength="120"')+field('Importe','amount','number','min="0.01" step="0.01"')+field('Banco o cuenta','bank','text','maxlength="80"')+field('Fecha','date','date','value="'+today()+'"')+submit('Guardar '+type.toLowerCase()))):'<p class="noticebar" style="margin-bottom:15px">Registra entradas y salidas desde Ingresos o Gastos.</p>';
-return head+formHTML+panel(type?'Registros':'Todas las transacciones',records(a,e=>'<div class="record"><div><b>'+esc(e.label)+'</b><p class="hint">'+esc(e.type)+' · '+esc(e.bank)+' · '+fmt(e.date)+'</p></div><b>'+(e.type==='Gasto'?'−':'+')+money(e.amount)+'</b></div>'));
+return head+formHTML+panel(type?'Registros':'Todas las transacciones',records(a,e=>'<div class="record"><div><b>'+esc(e.label)+'</b><p class="hint">'+esc(e.type)+' · '+esc(e.bank)+' · '+fmt(e.date)+'</p></div><b>'+(e.type==='Gasto'?'−':'+')+money(e.amount)+'</b>'+mugiRecordButtons('entry',e.id)+'</div>'));
 }
 function fitness(){
 if(sub<0)return '<div class="subtabs">'+modules[1].children.map((c,i)=>'<button data-goto="'+i+'">'+c+'</button>').join('')+'</div>'+panel('Esta semana',dots()+'<p class="noticebar">Abre un día para marcarlo o añadir ejercicios.</p>');
@@ -504,7 +521,7 @@ let dates=weekDates(week),date=dates[sub],checked=!!data.days[date];
 return '<div class="weeknav" style="margin-bottom:15px"><button class="smallbtn" id="prevweek">← Semana anterior</button><span class="hint">'+fmt(dates[0])+' – '+fmt(dates[6])+'</span><button class="smallbtn" id="nextweek">Siguiente →</button></div>'+
 panel('Día de entrenamiento','<label class="checklabel"><input type="checkbox" id="daycheck" '+(checked?'checked':'')+'> Marcar '+modules[1].children[sub].toLowerCase()+' como realizado</label><p class="noticebar">'+fmt(date)+'</p>')+
 panel('Añadir ejercicio',form('exercise',field('Nombre del ejercicio','label','text','maxlength="120" placeholder="Ej. Poleas"')+'<div class="formrow">'+field('Series','sets','number','min="1" step="1" value="3"')+field('Repeticiones','reps','number','min="1" step="1" value="10"')+'</div>'+field('Peso (kg)','weight','number','min="0" step="0.1" value="0"')+submit('Guardar ejercicio')))+
-panel('Ejercicios del día',records(data.exercises.filter(e=>e.date===date),e=>'<div class="record"><div><b>'+esc(e.label)+'</b><p class="hint">'+esc(e.sets)+' × '+esc(e.reps)+' · '+esc(e.weight)+' kg</p></div></div>'));
+panel('Ejercicios del día',records(data.exercises.filter(e=>e.date===date),e=>'<div class="record"><div><b>'+esc(e.label)+'</b><p class="hint">'+esc(e.sets)+' × '+esc(e.reps)+' · '+esc(e.weight)+' kg</p></div>'+mugiRecordButtons('exercise',e.id)+'</div>'));
 }
 function projects(){
 if(sub===1)return panel('Añadir nota',form('note','<label>Nota<textarea name="text" maxlength="500" required placeholder="Ej. Estudié Kanji"></textarea></label>'+submit('Guardar nota')))+panel('Notas recientes',projectNoteList());
@@ -593,7 +610,7 @@ function blockHTML(b){
   if(b.type==='Lista')body='<div>'+((b.items||[]).map((x,i)=>'<div class="record"><label class="checklabel"><input type="checkbox" data-check="'+b.id+','+i+'" '+(x.done?'checked':'')+'> '+esc(x.text)+'</label><button class="smallbtn" data-itemremove="'+b.id+','+i+'">Quitar</button></div>').join('')||'<p class="hint">Lista vacía.</p>')+'</div>'+
     '<form class="form" data-itemform="'+b.id+'" style="margin-top:12px"><label>Nuevo elemento<input name="text" required maxlength="200"></label>'+submit('Añadir elemento')+'</form>';
   if(b.type==='Lista')body+='<button class="action linkchartbtn" data-linkchart="'+b.id+'">Vincular gráfica</button>';
-  return '<div class="panel"><div class="sectionhead"><div><h3>'+esc(b.title)+'</h3><span class="hint">'+esc(b.type)+'</span></div><button class="smallbtn" data-blockremove="'+b.id+'">Eliminar bloque</button></div>'+body+'</div>';
+  return '<div class="panel"><div class="sectionhead"><div><h3>'+esc(b.title)+'</h3><span class="hint">'+esc(b.type)+'</span></div>'+mugiRecordButtons('block',b.id)+'</div>'+body+'</div>';
 }
 function builderDialog(kind,id=page,s=sub){
   builderTarget={id,s,kind};
@@ -915,7 +932,7 @@ function trashButton(kind,id){
 function projectNoteList(){
   let notes=data.history.filter(h=>h.module==='projects'&&h.note);
   return notes.length?'<div class="history">'+notes.map(h=>
-    '<div class="historyrow"><div class="tileicon">'+icon('book')+'</div><div class="trashcontent"><b>'+esc(h.text)+'</b></div><time>'+fmt(h.date)+'</time>'+trashButton('note',h.id)+'</div>'
+    '<div class="historyrow"><div class="tileicon">'+icon('book')+'</div><div class="trashcontent"><b>'+esc(h.text)+'</b></div><time>'+fmt(h.date)+'</time>'+mugiRecordButtons('note',h.id)+'</div>'
   ).join('')+'</div>':'<div class="empty">Sin notas todavía.</div>';
 }
 function bindTrash(){
@@ -1151,7 +1168,7 @@ function stepsPanel(){
     '<form class="form" data-stepform style="margin-top:16px"><div class="formrow">'+field('Fecha','date','date','value="'+today()+'" max="'+today()+'"')+
     field('Pasos del día','count','number','min="0" step="1" value="'+(data.stepLog[today()]??'')+'"')+'</div>'+submit('Guardar pasos')+
     '<p class="hint">Guardar reemplaza el total de esa fecha.</p></form>'+
-    (history.length?'<details style="margin-top:12px"><summary>Registros diarios</summary>'+history.map(([d,n])=>'<div class="record"><span>'+fmt(d)+'</span><b>'+new Intl.NumberFormat('es').format(n)+'</b></div>').join('')+'</details>':''));
+    (history.length?'<details style="margin-top:12px"><summary>Registros diarios</summary>'+history.map(([d,n])=>'<div class="record"><span>'+fmt(d)+'</span><b>'+new Intl.NumberFormat('es').format(n)+'</b>'+mugiRecordButtons('steps',d)+'</div>').join('')+'</details>':''));
 }
 function exerciseOverview(){
   return panel('Esta semana',dots())+metricChart('Entrenamientos · Esta semana',exerciseParts(),'Cada día marcado cuenta como un entrenamiento completado. Los demás días figuran sin marcar.')+stepsPanel();
@@ -1402,6 +1419,7 @@ function applyWaraCommand(c) {
     event('projects',c.label);data.history[0].note=true;
   }else return 'Comando desconocido.';
   if(!save())return 'No se pudo guardar en el navegador.';
+  if(typeof mugiRememberLast==='function')mugiRememberLast(c);
   render();return null;
 }
 function initWaraAssistant() {
@@ -1411,6 +1429,7 @@ function initWaraAssistant() {
   data.commandAliases=data.commandAliases&&typeof data.commandAliases==='object'?data.commandAliases:{};
   data.assistantUsage=data.assistantUsage&&typeof data.assistantUsage==='object'?data.assistantUsage:{};
   function message(text,who='assistant'){
+    if(typeof mugiRemember==='function')mugiRemember(who==='user'?'user':'assistant',text);
     let el=document.createElement('div');el.className='assistantmsg '+who;el.textContent=text;log.append(el);log.scrollTop=log.scrollHeight;return el;
   }
   function open(show){box.hidden=!show;toggle.setAttribute('aria-expanded',String(show));if(show)input.focus();else toggle.focus()}
@@ -1418,10 +1437,13 @@ function initWaraAssistant() {
   document.getElementById('assistantclose').onclick=()=>open(false);
   root.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();open(false)}});
   const examples={entry:'gasté 500 en comida',saving:'ahorré 300',steps:'registra 5000 pasos hoy',training:'marca entrenamiento martes',goal:'crea objetivo aprender japonés',note:'guarda nota estudié kanji'};
-  const help=()=> 'Prueba '+Object.keys(examples).sort((a,b)=>(data.assistantUsage[b]||0)-(data.assistantUsage[a]||0)).map(k=>'«'+examples[k]+'»').join(', ')+'. Puedes crear un atajo con «recuerda café como gasté 150 en café».';
+  const help=()=> 'Puedo crear, modificar, eliminar y reorganizar elementos. Prueba «borra el gasto de comida», «crea una tabla llamada Recetas» o «mueve la sección Juegos antes de Series». También puedes decir '+Object.keys(examples).sort((a,b)=>(data.assistantUsage[b]||0)-(data.assistantUsage[a]||0)).map(k=>'«'+examples[k]+'»').join(', ')+'.';
   message('Hola, soy Mugi. Preparo registros para que los revises antes de guardarlos. Escribe «ayuda» para ver ejemplos.');
-  form.onsubmit=e=>{
-    e.preventDefault();let raw=input.value.trim();if(!raw)return;input.value='';message(raw,'user');
+  if(typeof initMugiAi==='function')initMugiAi();
+  if(typeof initWaraTransfer==='function')initWaraTransfer();
+  let busy=false;
+  form.onsubmit=async e=>{
+    e.preventDefault();if(busy)return;let raw=input.value.trim();if(!raw)return;input.value='';message(raw,'user');
     // User-defined shortcuts are stored only in the current local profile.
     let alias=raw.match(/^recuerda\s+(.+?)\s+como\s+(.+)$/i);
     if(alias){
@@ -1430,6 +1452,12 @@ function initWaraAssistant() {
       data.commandAliases[name]=command;save();message('Atajo guardado en este perfil: '+alias[1]+'.');return;
     }
     let command=Object.hasOwn(data.commandAliases,normalizeWaraCommand(raw))?data.commandAliases[normalizeWaraCommand(raw)]:raw;
+    if(typeof mugiAiInterpret==='function'&&mugiAiEnabled){
+      busy=true;form.setAttribute('aria-busy','true');
+      try{if(await mugiAiInterpret(command,message))return}
+      finally{busy=false;form.setAttribute('aria-busy','false')}
+    }
+    if(typeof handleMugiConversation==='function'&&handleMugiConversation(command,message))return;
     let parsed=parseWaraCommand(command);
     if(parsed.help){message(help());return}
     if(parsed.error){message(parsed.error);return}
@@ -1445,6 +1473,589 @@ function initWaraAssistant() {
     };
     cancel.onclick=()=>{actions.remove();message('Cambio cancelado.')};
   };
+}
+
+// Shared workspace actions for Mugi and the record controls.
+const mugiTypes={module:'módulo',section:'sección',block:'bloque',item:'elemento',row:'fila',column:'columna',
+  entry:'transacción',saving:'ahorro',goal:'objetivo',note:'nota',exercise:'ejercicio',steps:'pasos',training:'entrenamiento',settings:'preferencias'};
+const mugiBlockTypes={lista:'Lista',tabla:'Tabla',grafica:'Gráfica',texto:'Texto',contador:'Contador'};
+const mugiNorm=normalizeWaraCommand;
+function mugiEntities(){
+  let out=[];
+  const add=(type,id,label,path,obj,extra={})=>out.push({type,id:String(id),key:type+'|'+id,label:String(label||mugiTypes[type]),path,obj,...extra});
+  for(let m of visibleModules()){
+    add('module',m.id,name(m),'Módulos',m,{module:m.id});
+    for(let {i,label} of sectionItems(m))add('section',m.id+':'+i,label,name(m),m,{module:m.id,section:i});
+  }
+  for(let b of data.blocks){
+    let m=mod(b.module);if(!m||!visibleModules().includes(m)||(data.hiddenSections[b.module]||[]).includes(b.section))continue;
+    let path=blockLocation(b);
+    add('block',b.id,b.title,path,b,{module:b.module,section:b.section,subtype:b.type});
+    if(b.type==='Lista')(b.items||[]).forEach((x,i)=>add('item',b.id+':'+i,x.text,path,x,{block:b.id,index:i,module:b.module,section:b.section}));
+    if(b.type==='Tabla'){
+      (b.rows||[]).forEach((x,i)=>add('row',b.id+':'+x.id,'Fila '+(i+1),path,x,{block:b.id,index:i,module:b.module,section:b.section}));
+      (b.columns||[]).forEach(x=>add('column',b.id+':'+x.id,x.name,path,x,{block:b.id,module:b.module,section:b.section}));
+    }
+  }
+  data.entries.forEach(e=>add('entry',e.id,e.label,'Banco / '+e.type+' / '+e.amount+' / '+e.bank+' / '+e.date,e,{module:'bank',subtype:e.type,stamp:e.date}));
+  data.savings.forEach(e=>add('saving',e.id,e.type,'Banco / Ahorros / '+e.date,e,{module:'bank',stamp:e.date}));
+  data.projects.forEach(p=>add('goal',p.id,p.label,'Proyectos / Objetivos',p,{module:'projects',stamp:p.createdAt}));
+  data.history.filter(h=>h.note).forEach(h=>add('note',h.id,h.text,'Proyectos / Notas',h,{module:'projects',stamp:h.date}));
+  data.customNotes.forEach(n=>add('note','legacy:'+n.id,n.text,(mod(n.module)?name(mod(n.module)):'Módulo')+' / Notas',n,{module:n.module,legacy:true,stamp:n.date}));
+  data.exercises.forEach(e=>add('exercise',e.id,e.label,'Ejercicio / '+e.date,e,{module:'fit',stamp:e.date}));
+  Object.entries(data.stepLog||{}).forEach(([d,n])=>add('steps',d,n+' pasos',d,{date:d,count:n},{module:'fit',stamp:d}));
+  Object.entries(data.days).filter(([,v])=>v).forEach(([d])=>add('training',d,'Entrenamiento '+d,'Ejercicio / '+d,{date:d},{module:'fit',stamp:d}));
+  add('settings','workspace','Preferencias de Wara','Personalizar',data);
+  return out;
+}
+function mugiRef(key){return mugiEntities().find(x=>x.key===key)}
+function mugiRecordButtons(type,id){
+  let key=encodeURIComponent(type+'|'+id);
+  return '<span class="mugirecordactions"><button type="button" class="smallbtn" data-mugiaction="edit" data-mugikey="'+esc(key)+'" title="Modificar" aria-label="Modificar registro">Editar</button>'+
+    '<button type="button" class="trashbtn" data-mugiaction="delete" data-mugikey="'+esc(key)+'" title="Eliminar" aria-label="Eliminar registro">'+
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13M10 10v7m4-7v7"/></svg></button></span>';
+}
+function bindMugiRecords(){
+  document.querySelectorAll('[data-mugiaction]').forEach(b=>b.onclick=()=>mugiOpenEditor(b.dataset.mugiaction,null,decodeURIComponent(b.dataset.mugikey)));
+}
+function mugiOptions(values,selected){
+  return values.map(([v,l])=>'<option value="'+esc(v)+'" '+(String(v)===String(selected)?'selected':'')+'>'+esc(l)+'</option>').join('');
+}
+function mugiField(label,key,value='',type='text',options=null,required=true){
+  let attr=' name="'+esc(key)+'" '+(required?'required':'');
+  let input=options?'<select'+attr+'>'+mugiOptions(options,value)+'</select>':
+    type==='textarea'?'<textarea'+attr+' maxlength="8000">'+esc(value)+'</textarea>':
+    '<input'+attr+' type="'+type+'" value="'+esc(value)+'" '+(type==='number'?'step="any"':'maxlength="200"')+'>';
+  return '<label>'+esc(label)+input+'</label>';
+}
+function mugiModuleOptions(){return visibleModules().map(m=>[m.id,name(m)])}
+function mugiSectionOptions(id){let m=mod(id);return [['-1','General'],...(m?sectionItems(m).map(x=>[String(x.i),x.label]):[])]}
+function mugiBlockOptions(type){return data.blocks.filter(b=>b.type===type&&mod(b.module)).map(b=>[b.id,blockLocation(b)])}
+function mugiDefaultModule(){return mod(page)&&visibleModules().some(m=>m.id===page)?page:visibleModules()[0]?.id||''}
+function mugiFields(action,type,r,v){
+  let o=r?.obj||{},creating=action==='create';
+  const f=(label,key,def='',t='text',opts=null,req=true)=>mugiField(label,key,v[key]??def,t,opts,req);
+  const loc=()=>{let m=v.module||r?.module||mugiDefaultModule(),s=v.section??r?.section??(page===m?sub:-1);
+    return f('Módulo','module',m,'text',mugiModuleOptions())+f('Sección','section',String(s),'text',mugiSectionOptions(m))};
+  const parent=t=>f(t==='Lista'?'Lista de origen':'Tabla de origen','parent',r?.block||mugiBlockOptions(t)[0]?.[0]||'','text',mugiBlockOptions(t));
+  if(type==='settings')return f('Nombre del espacio','space',data.space)+f('Nombre de saludo','person',data.person)+
+    f('Moneda','currency',data.currency,'text',['USD','DOP','EUR','MXN','COP','ARS','CLP','PEN','GBP'].map(x=>[x,x]))+
+    '<p class="hint">Cambiar la moneda modifica la etiqueta de los importes sin convertirlos.</p>';
+  if(type==='module')return f('Nombre','title',r?name(r.obj):'')+f('Descripción','desc',o.desc||'','textarea',null,false);
+  if(type==='section')return (creating?f('Módulo','module',v.module||mugiDefaultModule(),'text',mugiModuleOptions()):'')+f('Nombre','title',r?.label||'');
+  if(type==='block'){
+    let bt=v.blockType||o.type||'Lista';
+    let html=f('Nombre','title',o.title||'')+(creating?f('Tipo','blockType',bt,'text',['Lista','Texto','Contador','Tabla','Gráfica'].map(x=>[x,x])):'<p class="hint">'+esc(bt)+'</p>')+loc();
+    if(bt==='Texto')html+=f('Contenido','value',o.value||'','textarea',null,false);
+    if(bt==='Contador')html+=f('Valor','value',o.value||0,'number');
+    if(bt==='Gráfica'){
+      let source=v.source||o.source||'manual';
+      html+=f('Fuente','source',source,'text',[['manual','Manual'],['list','Lista'],['bank','Banco'],['exercise','Ejercicio'],['projects','Proyectos']]);
+      if(source==='list')html+=f('Lista vinculada','listId',o.listId||'','text',[['','Selecciona una lista'],...mugiBlockOptions('Lista')]);
+      if(source==='manual')html+=f('Categorías (una por línea, nombre | valor)','series',(o.series||[]).map(x=>x.label+' | '+x.value).join('\n'),'textarea',null,false);
+      html+=f('Etiqueta completados','doneLabel',o.doneLabel||'Completados','text',null,false)+f('Etiqueta pendientes','pendingLabel',o.pendingLabel||'Pendientes','text',null,false);
+      html+=f('Paleta','palette',o.palette||'Wara','text',Object.keys(chartPalettes).map(x=>[x,x]))+
+        f('Periodo','period',o.period||'month','text',[['week','Semana'],['month','Mes'],['all','Todo']]);
+    }
+    return html;
+  }
+  if(type==='entry')return f('Tipo','type',o.type||'Gasto','text',[['Gasto','Gasto'],['Ingreso','Ingreso']])+f('Descripción','label',o.label||'')+
+    f('Importe','amount',o.amount||'','number')+f('Banco o cuenta','bank',o.bank||'','text',null,false)+f('Fecha','date',o.date||today(),'date');
+  if(type==='saving')return f('Tipo','type',o.type||'Depósito','text',[['Depósito','Depósito'],['Retiro','Retiro']])+f('Importe','amount',o.amount||'','number')+f('Fecha','date',o.date||today(),'date');
+  if(type==='goal')return f('Nombre','label',o.label||'')+f('Documentación','notes',o.notes||'','textarea',null,false)+f('Estado','done',o.done?'Sí':'No','text',[['No','Pendiente'],['Sí','Completado']]);
+  if(type==='note')return f('Nota','text',o.text||'','textarea');
+  if(type==='exercise')return f('Ejercicio','label',o.label||'')+f('Fecha','date',o.date||today(),'date')+f('Series','sets',o.sets||3,'number')+f('Repeticiones','reps',o.reps||10,'number')+f('Peso (kg)','weight',o.weight||0,'number');
+  if(type==='steps')return f('Fecha','date',o.date||today(),'date')+f('Pasos','count',o.count??0,'number');
+  if(type==='training')return f('Fecha','date',o.date||today(),'date');
+  if(type==='item')return (creating?parent('Lista'):'')+f('Elemento','text',o.text||'')+f('Estado','done',o.done?'Sí':'No','text',[['No','Pendiente'],['Sí','Completado']]);
+  if(type==='column')return (creating?parent('Tabla'):'')+f('Nombre','title',o.name||'')+f('Tipo','cellType',o.type||'text','text',[['text','Texto'],['number','Número'],['date','Fecha']]);
+  if(type==='row'){
+    let parentId=v.parent||r?.block||mugiBlockOptions('Tabla')[0]?.[0],b=data.blocks.find(x=>x.id===parentId);
+    return (creating?parent('Tabla'):'')+(b?.columns||[]).map(c=>f(c.name,'cell:'+c.id,o.cells?.[c.id]??'',c.type||'text',null,false)).join('');
+  }
+  return '';
+}
+function mugiDelete(r){
+  let o=r.obj,remove=(a,x)=>{let i=a.indexOf(x);if(i>=0)a.splice(i,1)};
+  if(r.type==='module')data.hiddenModules.push(r.id);
+  else if(r.type==='section')(data.hiddenSections[r.module]??=[]).push(r.section);
+  else if(r.type==='block')remove(data.blocks,o);
+  else if(r.type==='entry')remove(data.entries,o);
+  else if(r.type==='saving'){
+    let next=sums().saved-(o.type==='Retiro'?-o.amount:o.amount);
+    if(next<0)return 'El cambio dejaría los ahorros en negativo.';
+    remove(data.savings,o);
+  }else if(r.type==='goal')remove(data.projects,o);
+  else if(r.type==='note')remove(r.legacy?data.customNotes:data.history,o);
+  else if(r.type==='exercise')remove(data.exercises,o);
+  else if(r.type==='steps')delete data.stepLog[r.id];
+  else if(r.type==='training')delete data.days[r.id];
+  else if(r.type==='item')data.blocks.find(b=>b.id===r.block).items.splice(r.index,1);
+  else if(r.type==='row')remove(data.blocks.find(b=>b.id===r.block).rows,o);
+  else if(r.type==='column'){
+    let b=data.blocks.find(b=>b.id===r.block);if(b.columns.length<=1)return 'La tabla necesita al menos una columna.';
+    remove(b.columns,o);b.rows.forEach(row=>{if(row.cells)delete row.cells[o.id]});
+  }else return 'No se pudo eliminar.';
+  return null;
+}
+function mugiWrite(type,r,v){
+  let create=!r,o=r?.obj,trim=k=>String(v[k]??'').trim(),num=k=>Number(v[k]),done=()=>trim('done')==='Sí';
+  let date=trim('date');
+  if(date&&(!/^\d{4}-\d{2}-\d{2}$/.test(date)||isNaN(new Date(date+'T12:00:00'))||dateISO(new Date(date+'T12:00:00'))!==date))return 'La fecha no es válida.';
+  if(type==='settings'){
+    if(!trim('space')||!trim('person')||!['USD','DOP','EUR','MXN','COP','ARS','CLP','PEN','GBP'].includes(trim('currency')))return 'Revisa las preferencias.';
+    data.space=trim('space');data.person=trim('person');data.currency=trim('currency');
+  }else if(type==='module'){
+    let title=trim('title');if(!title||modules.some(m=>m.id!==r?.id&&mugiNorm(name(m))===mugiNorm(title)))return 'Escribe un nombre de módulo único.';
+    if(create){let m={id:'custom-'+uid(),name:title,desc:trim('desc')||'Organiza tus secciones y bloques.',icon:'grid',children:[]};data.customModules.push(m);modules.push(m);return null}
+    data.names[r.id]=title;(data.moduleDescriptions??={})[r.id]=trim('desc');o.desc=trim('desc');
+  }else if(type==='section'){
+    let m=mod(r?.module||trim('module')),title=trim('title');
+    if(!m||!title||sectionItems(m).some(x=>x.i!==r?.section&&mugiNorm(x.label)===mugiNorm(title)))return 'Selecciona un módulo y un nombre de sección único.';
+    if(create){if(m.id in coreCounts)(data.extraSections[m.id]??=[]).push(title);m.children.push(title)}
+    else (data.sectionNames[m.id]??={})[r.section]=title;
+  }else if(type==='block'){
+    let module=trim('module'),section=Number(v.section),m=mod(module),title=trim('title'),bt=create?trim('blockType'):o.type;
+    if(!m||!title||!mugiModuleOptions().some(([id])=>id===module)||!mugiSectionOptions(module).some(([i])=>+i===section))return 'Selecciona una ubicación válida y un nombre.';
+    if(!['Lista','Texto','Contador','Tabla','Gráfica'].includes(bt))return 'Tipo de bloque inválido.';
+    if(create)o={id:uid(),type:bt,items:[],...(bt==='Tabla'?newTable():bt==='Gráfica'?newChart():{})};
+    if(bt==='Contador'&&!Number.isFinite(num('value')))return 'El contador necesita un número.';
+    if(bt==='Gráfica'&&trim('source')==='list'&&!mugiBlockOptions('Lista').some(([id])=>id===trim('listId')))return 'Selecciona una lista válida.';
+    let series=null;
+    if(bt==='Gráfica'&&trim('source')==='manual'&&trim('series')){
+      let lines=trim('series').split('\n').map(x=>x.split('|').map(y=>y.trim()));
+      if(lines.some(([l,n])=>!l||n===undefined||!Number.isFinite(Number(n))||Number(n)<0))return 'Usa nombre | valor en cada categoría.';
+      series=lines.map(([label,n])=>({label,value:Number(n)}));
+    }
+    Object.assign(o,{title,module,section});
+    if(bt==='Texto')o.value=trim('value');
+    if(bt==='Contador')o.value=num('value');
+    if(bt==='Gráfica'){
+      o.source=trim('source')||'manual';o.listId=trim('listId');o.doneLabel=trim('doneLabel')||'Completados';o.pendingLabel=trim('pendingLabel')||'Pendientes';
+      if(Object.hasOwn(chartPalettes,trim('palette')))o.palette=trim('palette');
+      if(['week','month','all'].includes(trim('period')))o.period=trim('period');
+      if(series)o.series=series;
+    }
+    if(create)data.blocks.push(o);
+  }else if(type==='entry'||type==='saving'){
+    if(!date||!Number.isFinite(num('amount'))||num('amount')<=0)return 'Indica una fecha y un importe positivo.';
+    if(type==='entry'&&!trim('label'))return 'Escribe una descripción.';
+    let fields={type:trim('type'),amount:num('amount'),date,...(type==='entry'?{label:trim('label'),bank:trim('bank')||'Sin cuenta'}:{})};
+    if(type==='saving'){
+      let old=o?(o.type==='Retiro'?-o.amount:o.amount):0,next=sums().saved-old+(fields.type==='Retiro'?-fields.amount:fields.amount);
+      if(next<0)return 'El cambio supera los ahorros disponibles.';
+    }
+    if(create)data[type==='entry'?'entries':'savings'].unshift({id:uid(),...fields});else Object.assign(o,fields);
+  }else if(type==='goal'){
+    if(!trim('label'))return 'Escribe un nombre.';
+    let fields={label:trim('label'),notes:trim('notes'),done:done()};
+    if(create)data.projects.push({id:uid(),createdAt:new Date().toISOString(),...fields});else Object.assign(o,fields);
+  }else if(type==='note'){
+    if(!trim('text'))return 'Escribe una nota.';
+    if(create){event('projects',trim('text'));data.history[0].note=true}
+    else if(r.legacy)o.text=trim('text');else o.text=trim('text');
+  }else if(type==='exercise'){
+    if(!trim('label')||!date||!Number.isInteger(num('sets'))||num('sets')<1||!Number.isInteger(num('reps'))||num('reps')<1||!Number.isFinite(num('weight'))||num('weight')<0)return 'Revisa los datos del ejercicio.';
+    let fields={label:trim('label'),date,sets:num('sets'),reps:num('reps'),weight:num('weight')};
+    if(create)data.exercises.push({id:uid(),...fields});else Object.assign(o,fields);
+  }else if(type==='steps'){
+    if(!date||date>today()||!Number.isSafeInteger(num('count'))||num('count')<0)return 'Revisa la fecha y el total de pasos.';
+    if((create||date!==r.id)&&Object.hasOwn(data.stepLog,date))return 'Ya existe un registro de pasos para esa fecha. Modifícalo.';
+    if(!create)delete data.stepLog[r.id];data.stepLog[date]=num('count');
+  }else if(type==='training'){
+    if(!date||date>today())return 'El entrenamiento debe ser de hoy o de una fecha anterior.';
+    if(!create)delete data.days[r.id];data.days[date]=true;
+  }else if(type==='item'){
+    if(!trim('text'))return 'Escribe el elemento.';
+    if(create){let b=data.blocks.find(x=>x.id===trim('parent')&&x.type==='Lista');if(!b)return 'Selecciona una lista.';b.items.push({text:trim('text'),done:done()})}
+    else Object.assign(o,{text:trim('text'),done:done()});
+  }else if(type==='column'){
+    if(!trim('title'))return 'Escribe el nombre de la columna.';
+    if(create){let b=data.blocks.find(x=>x.id===trim('parent')&&x.type==='Tabla');if(!b)return 'Selecciona una tabla.';b.columns.push({id:uid(),name:trim('title'),type:trim('cellType')})}
+    else Object.assign(o,{name:trim('title'),type:trim('cellType')});
+  }else if(type==='row'){
+    let b=data.blocks.find(x=>x.id===(r?.block||trim('parent'))&&x.type==='Tabla');if(!b)return 'Selecciona una tabla.';
+    let cells={};for(let c of b.columns){let val=trim('cell:'+c.id);if(val)cells[c.id]=val}
+    if(create)b.rows.push({id:uid(),cells});else o.cells=cells;
+  }else return 'Acción desconocida.';
+  return null;
+}
+function mugiMoveTargets(r){
+  return mugiEntities().filter(x=>x.type===r.type&&x.key!==r.key&&(
+    r.type==='module'||r.type==='block'||
+    (r.type==='section'&&x.module===r.module)||
+    (['item','row','column'].includes(r.type)&&x.block===r.block)));
+}
+function mugiMove(r,target,position){
+  if(!mugiMoveTargets(r).some(x=>x.key===target.key))return 'No se pueden reorganizar esos elementos juntos.';
+  const place=(a,from,to)=>{let i=a.indexOf(from),j=a.indexOf(to);if(i<0||j<0)return false;a.splice(i,1);j=a.indexOf(to);a.splice(j+(position==='after'?1:0),0,from);return true};
+  if(r.type==='module'){
+    let a=ordered(modules.map(m=>m.id),data.moduleOrder);place(a,r.id,target.id);data.moduleOrder=a;
+  }else if(r.type==='section'){
+    let m=mod(r.module),a=ordered(m.children.map((_,i)=>i),data.sectionOrder[m.id]||[]);
+    place(a,r.section,target.section);data.sectionOrder[m.id]=a;
+  }else if(r.type==='block'){
+    place(data.blocks,r.obj,target.obj);r.obj.module=target.module;r.obj.section=target.section;
+  }else{
+    let b=data.blocks.find(x=>x.id===r.block),a=r.type==='item'?b.items:r.type==='row'?b.rows:b.columns;
+    place(a,r.obj,target.obj);
+  }
+  return null;
+}
+let mugiEditorState=null;
+function mugiOpenEditor(action,type,key=null,seed={},onDone=null){
+  let dlg=$('mugieditor'),form=$('mugieditorform'),fields=$('mugieditorfields'),r=key?mugiRef(key):null;
+  if(!dlg||dlg.open)return;
+  if(key&&!r){onDone?.('Ese elemento ya no está disponible.');return}
+  type=r?.type||type;if(!mugiTypes[type])return;
+  mugiEditorState={action,type,key,seed:{...seed},onDone};
+  let verb={create:'Crear',edit:'Modificar',delete:'Eliminar',move:'Reorganizar'}[action];
+  $('mugieditortitle').textContent=verb+' '+mugiTypes[type];
+  $('mugieditorerror').textContent='';
+  $('mugieditorsubmit').textContent=action==='delete'?'Eliminar':action==='create'?'Crear':'Guardar cambios';
+  function draw(v){
+    let current=key?mugiRef(key):null;
+    if(action==='delete'){
+      let extra=type==='module'||type==='section'?' Se retirará de la vista y podrás restaurarlo.':
+        type==='block'?' Se eliminará el bloque y su contenido. Las gráficas vinculadas podrían perder su fuente.':
+        ' Esta acción no se puede deshacer.';
+      fields.innerHTML='<p>¿Eliminar «'+esc(current?.label||'')+'»?</p><p class="hint">'+esc(current?.path||'')+esc(extra)+'</p>';return;
+    }
+    if(action==='move'){
+      let targets=current?mugiMoveTargets(current):[];
+      fields.innerHTML='<p>Reorganizar «'+esc(current?.label||'')+'»</p>'+
+        mugiField('Posición','position',v.position||'before','text',[['before','Antes de'],['after','Después de']])+
+        mugiField('Elemento de referencia','target',v.target||targets[0]?.key||'','text',targets.map(x=>[x.key,x.label+' · '+x.path]));
+      if(!targets.length)fields.innerHTML+='<p class="hint">No hay otros elementos compatibles para reorganizar.</p>';
+      return;
+    }
+    fields.innerHTML=mugiFields(action,type,current,v);
+    fields.querySelectorAll('select').forEach(el=>el.onchange=()=>{
+      if(!['module','blockType','source','parent'].includes(el.name))return;
+      let next=Object.fromEntries(new FormData(form));
+      if(el.name==='module')next.section='-1';
+      draw(next);
+    });
+  }
+  draw(seed);dlg.showModal();
+  $('mugieditorcancel').onclick=()=>dlg.close();
+  dlg.onclose=()=>{if(!dlg.open)mugiEditorState=null};
+  form.onsubmit=e=>{
+    e.preventDefault();let state=mugiEditorState;if(!state)return;
+    let current=key?mugiRef(key):null;
+    if(key&&!current){$('mugieditorerror').textContent='El elemento ya no está disponible.';return}
+    let v=Object.fromEntries(new FormData(form)),err;
+    if(action==='delete')err=mugiDelete(current);
+    else if(action==='move'){
+      let target=mugiRef(v.target);err=target?mugiMove(current,target,v.position):'Selecciona un elemento de referencia.';
+    }else err=mugiWrite(type,current,v);
+    if(err){$('mugieditorerror').textContent=err;return}
+    let module=current?.module||v.module||({entry:'bank',saving:'bank',goal:'projects',note:'projects',exercise:'fit',steps:'fit',training:'fit'}[type])||'';
+    event(module,({create:'Creó',edit:'Modificó',delete:'Eliminó',move:'Reorganizó'}[action])+' '+mugiTypes[type]+(current?' · '+current.label:''));
+    if(!save()){$('mugieditorerror').textContent='No se pudo guardar en el navegador.';return}
+    dlg.close();
+    if(action==='delete'&&type==='module'&&page===current.id){dockOpen=null;go('home')}
+    else if(action==='delete'&&type==='section'&&page===current.module&&sub===current.section){go(current.module)}
+    else render();
+    toast('Cambio guardado');onDone?.(null);
+  };
+}
+const mugiNouns=[
+  ['item',/\b(?:elemento|item|ítem|entrada de lista|tarea de lista)\b/],
+  ['row',/\bfila\b/],['column',/\bcolumna\b/],
+  ['module',/\b(?:modulo|modulos)\b/],['section',/\b(?:seccion|secciones|submodulo|submodulos)\b/],
+  ['block',/\b(?:bloque|lista|tabla|grafica|grafico|contador|texto)\b/],
+  ['entry',/\b(?:gasto|ingreso|transaccion|movimiento bancario|registro bancario)\b/],
+  ['saving',/\b(?:ahorro|deposito|retiro)\b/],['goal',/\b(?:objetivo|proyecto)\b/],
+  ['note',/\bnota\b/],['steps',/\bpasos\b/],['training',/\b(?:entrenamiento|dia de ejercicio)\b/],
+  ['exercise',/\bejercicio\b/],['settings',/\b(?:preferencias|configuracion|moneda|nombre de perfil)\b/]
+];
+function mugiIntent(raw){
+  let n=mugiNorm(raw).replace(/[¿?¡!,]/g,' ').replace(/\s+/g,' ').trim();
+  let verb=n.match(/\b(elimina(?:r(?:lo|la)?|lo|la)?|borra(?:r(?:lo|la)?|lo|la)?|quita(?:r|lo|la)?|suprime|modifica(?:r|lo|la)?|edita(?:r|lo|la)?|cambia(?:r|lo|la)?|renombra(?:r|lo|la)?|mueve|mover|arrastra(?:r|lo|la)?|reorganiza(?:r)?|coloca(?:r)?|crea(?:r|me)?|anade|anadir|agrega(?:r)?|inserta(?:r)?|guarda(?:r)?|anota(?:r)?|marca(?:r)?|desmarca(?:r)?|abre|abrir)\b/);
+  if(!verb)return null;
+  // Only interpret requests, including common conversational lead-ins.
+  let prefix=n.slice(0,verb.index).trim();
+  if(prefix&&!/^(?:mugi|por favor|puedes|podrias|quiero|quiero que|necesito|necesito que|puedes por favor|oye mugi|oye|me equivoque.*|me gustaria|me ayudas a|puedes ayudarme a|me puedes|me podrias|me puedes ayudar a|porfa)(?:\s+(?:mugi|por favor|que|a))*$/.test(prefix))return null;
+  let v=verb[1],action=/^(elimina|borra|quita|suprime)/.test(v)?'delete':
+    /^(modifica|edita|cambia|renombra|marca|desmarca)/.test(v)?'edit':
+    /^(mueve|mover|arrastra|reorganiza|coloca)/.test(v)?'move':/^(abre|abrir)/.test(v)?'open':'create';
+  let rest=n.slice(verb.index+v.length).trim(),subject=rest.split(/\s+(?:antes de|despues de|sobre|encima de|debajo de)\s+/)[0];
+  let noun=null,match=null;
+  for(let [type,re] of mugiNouns){let m=subject.match(re);if(m&&(!match||m.index<match.index)){noun=type;match=m}}
+  if(action==='create'&&noun==='block'&&match[0]==='lista'&&/\s+a (?:la |una )?lista\b/.test(subject)){
+    let item=subject.match(/^(.*?)\s+a (?:la |una )?lista\s*(.*)$/);
+    if(item&&item[1])return {action,type:'item',subtype:null,rest:item[1].replace(/^(?:un |una )?(?:elemento )?/,''),before:'',raw,verb:v,noun:'elemento',full:n,parentName:item[2]};
+  }
+  if(!noun)return {action,type:null,rest:subject,raw};
+  let subtype=mugiBlockTypes[match[0]]||({grafico:'Gráfica'}[match[0]])||null;
+  if(noun==='entry'&&match[0]==='gasto')subtype='Gasto';
+  if(noun==='entry'&&match[0]==='ingreso')subtype='Ingreso';
+  return {action,type:noun,subtype,rest:subject.slice(match.index+match[0].length).trim(),
+    before:subject.slice(0,match.index),raw,verb:v,noun:match[0],full:n};
+}
+let mugiPendingChoice=null,mugiLastKey=null;
+function mugiRememberLast(c){
+  let id=c.kind==='entry'?data.entries[0]?.id:c.kind==='saving'?data.savings[0]?.id:
+    c.kind==='goal'?data.projects.at(-1)?.id:c.kind==='note'?data.history[0]?.id:c.date;
+  if(id&&mugiTypes[c.kind])mugiLastKey=c.kind+'|'+id;
+}
+function mugiSearchWords(s){
+  let stop=new Set('el la los las un una unos unas de del al a en por para con que se mi mis este esta esto ese esa esos esas nombre llamado llamada que sea lo ultimo ultima anterior primero primera registro registros del dia hoy ayer por favor acabo acabar registrar registre registrado recien hace momento'.split(' '));
+  return mugiNorm(s).replace(/[^a-z0-9ñ ]/g,' ').split(/\s+/).filter(w=>w&&!stop.has(w));
+}
+function mugiPickCandidates(intent){
+  let all=mugiEntities().filter(x=>x.type===intent.type&&
+    (!intent.subtype||!['entry'].includes(intent.type)||x.subtype===intent.subtype)&&
+    (intent.type!=='block'||!intent.subtype||x.subtype===intent.subtype));
+  let query=intent.rest||'';
+  if(intent.action==='edit')query=query.split(/\s+(?:a|por|como|con el nombre|con valor)\s+/)[0];
+  query=query.replace(/^(?:de|del|llamado|llamada|con nombre)\s+/,'');
+  let words=mugiSearchWords(query),ranked=all.map(x=>{
+    let label=mugiNorm(x.label+' '+x.path),score=words.filter(w=>label.includes(w)).length;
+    return {x,score};
+  });
+  if(!words.length&&/\b(este|esta|ese|esa|esto|eso|lo|la|mismo|misma)\b/.test((intent.before||'')+' '+query)&&mugiLastKey){
+    let last=all.find(x=>x.key===mugiLastKey);if(last)return [last];
+  }
+  if(words.length&&ranked.some(a=>a.score===words.length))all=ranked.filter(a=>a.score===words.length).map(a=>a.x);
+  else if(words.length)all=ranked.filter(a=>a.score>0).sort((a,b)=>b.score-a.score).map(a=>a.x);
+  else{
+    let local=all.filter(x=>x.module===page&&(sub<0||x.section===sub));
+    if(local.length)all=local;
+  }
+  if(/\b(ultimo|ultima|mas reciente|acabo de|recien|hace un momento)\b/.test(intent.before+' '+intent.rest)&&all.length){
+    if(intent.type==='entry'||intent.type==='saving')return [all[0]];
+    return [all.map((x,i)=>({x,i})).sort((a,b)=>(b.x.stamp||'').localeCompare(a.x.stamp||'')||a.i-b.i)[0].x];
+  }
+  return all;
+}
+function mugiSeed(intent){
+  let seed={},rest=intent.rest||'',raw=intent.raw;
+  if(intent.type==='block'&&intent.subtype)seed.blockType=intent.subtype;
+  if(intent.type==='entry'&&intent.subtype)seed.type=intent.subtype;
+  if(intent.parentName){
+    let lists=mugiBlockOptions('Lista').filter(([,p])=>mugiNorm(p).includes(intent.parentName));
+    if(lists.length===1)seed.parent=lists[0][0];
+  }
+  if(intent.action==='move'){
+    let dest=intent.full.split(/\s+(?:antes de|despues de|sobre|encima de|debajo de)\s+/)[1];
+    if(dest){
+      let after=/\s+(?:despues de|debajo de)\s+/.test(intent.full);
+      let words=mugiSearchWords(dest).filter(w=>!['modulo','seccion','bloque','lista','tabla','grafica'].includes(w));
+      let hits=mugiEntities().filter(x=>x.type===intent.type&&words.length&&words.every(w=>mugiNorm(x.label+' '+x.path).includes(w)));
+      if(hits.length===1)seed.target=hits[0].key;
+      seed.position=after?'after':'before';
+    }
+  }
+  if(intent.action==='create'){
+    let named=rest.match(/\b(?:llamado|llamada|de nombre|con nombre|que se llame)\s+(.+)$/);
+    let clean=named?named[1].trim():rest
+      .replace(/^(?:un |una |nuevo |nueva )+/,'')
+      .split(/\s+(?:en|dentro de|dentro del|del modulo|de la seccion)\s+/)[0].trim();
+    if(clean&&clean!=='general'){
+      let original=mugiNorm(raw).indexOf(clean);
+      let val=original>=0?raw.slice(original,original+clean.length):clean;
+      let field={module:'title',section:'title',block:'title',column:'title',item:'text',note:'text',goal:'label',exercise:'label',entry:'label'}[intent.type];
+      if(field)seed[field]=val;
+    }
+    for(let m of visibleModules()){
+      let n=mugiNorm(name(m));
+      if(rest.includes('en '+n)||rest.includes('modulo '+n))seed.module=m.id;
+    }
+  }else if(intent.action==='edit'){
+    let match=raw.match(/\s+(?:a|por|como|que sea)\s+(.+)$/i);
+    if(match){
+      let val=match[1].trim(),field={module:'title',section:'title',block:'title',column:'title',item:'text',note:'text',goal:'label',exercise:'label',entry:/^\d+(?:[.,]\d+)?$/.test(val)?'amount':'label',saving:'amount',steps:'count',training:'date'}[intent.type];
+      if(field)seed[field]=val.replace(/^(\d+),(\d+)$/,'$1.$2');
+    }
+    if(/^(marca|marcar)$/.test(intent.verb))seed.done='Sí';
+    if(/^desmarca/.test(intent.verb))seed.done='No';
+    if(intent.type==='settings'&&match){
+      seed[intent.noun==='moneda'?'currency':intent.noun==='nombre de perfil'?'person':'space']=match[1].trim();
+      if(intent.noun==='moneda')seed.currency=seed.currency.toUpperCase();
+    }
+  }
+  return seed;
+}
+function mugiChoice(message,items,onPick,question){
+  let el=message(question),actions=document.createElement('div');actions.className='assistantchoices';el.append(actions);
+  const choose=x=>{mugiPendingChoice=null;actions.remove();onPick(x)};
+  items.slice(0,30).forEach(x=>{let b=document.createElement('button');b.type='button';b.textContent=x.label+(x.path?' · '+x.path:'');b.onclick=()=>choose(x);actions.append(b)});
+  if(items.length>30){let p=document.createElement('p');p.textContent='Escribe un nombre o fecha para filtrar los resultados.';actions.append(p)}
+  let cancel=document.createElement('button');cancel.type='button';cancel.textContent='Cancelar';cancel.onclick=()=>{mugiPendingChoice=null;actions.remove();message('Cancelado.')};actions.append(cancel);
+  mugiPendingChoice=raw=>{
+    if(/^(cancelar|cancela|no)$/i.test(raw.trim())){cancel.onclick();return}
+    let q=mugiNorm(raw),hits=items.filter(x=>mugiNorm(x.label+' '+(x.path||'')).includes(q));
+    if(hits.length===1)choose(hits[0]);else message(hits.length?'Hay varias coincidencias. Escribe más detalles.':'No encontré esa opción. Prueba otro nombre.');
+  };
+}
+function handleMugiConversation(raw,message){
+  if(mugiReadOrNavigate(raw,message))return true;
+  let intent=mugiIntent(raw);
+  if(!intent){if(mugiPendingChoice){mugiPendingChoice(raw);return true}return false}
+  mugiPendingChoice=null;
+  if(intent.type==='settings'&&intent.action!=='edit'&&intent.action!=='open'){
+    message('Las preferencias se pueden modificar desde Personalizar.');return true;
+  }
+  // Keep fast entry of the original supported commands.
+  let simple=parseWaraCommand(raw);
+  if((intent.action==='create'||(intent.action==='edit'&&intent.type==='training'&&/^marca/.test(intent.verb)))&&!simple.error&&!simple.help&&simple.kind)return false;
+  const launch=(action,type,key=null,seed={})=>{
+    if(key)mugiLastKey=key;
+    mugiOpenEditor(action,type,key,seed,err=>message(err||'Cambio guardado.'));
+  };
+  const chooseType=()=>{
+    let options=Object.entries(mugiTypes).map(([type,label])=>({type,label}));
+    mugiChoice(message,options,x=>resolve({...intent,type:x.type}),'¿Qué tipo de elemento quieres '+({create:'crear',edit:'modificar',delete:'eliminar',move:'reorganizar',open:'abrir'}[intent.action])+'?');
+  };
+  const resolve=i=>{
+    if(i.action==='create'){launch('create',i.type,null,mugiSeed(i));return}
+    let refs=mugiPickCandidates(i);
+    if(!refs.length){
+      if(mugiLastKey&&/^(lo|la|esto|eso)?$/.test(i.rest||'')){
+        let last=mugiRef(mugiLastKey);if(last&&last.type===i.type)refs=[last];
+      }
+      if(!refs.length){message('No encontré ese elemento. Indica el nombre o la sección donde está.');return}
+    }
+    const select=x=>{
+      if(i.action==='open'){
+        let r=mugiRef(x.key);if(!r)return;
+        if(r.type==='settings'){$('custom').click();message('Abrí Personalizar.');return}
+        if(r.module&&mod(r.module)){go(r.module,r.section??-1);message('Abrí '+r.path+'.')}
+        else message('No hay una vista asociada.');
+        return;
+      }
+      launch(i.action,i.type,x.key,mugiSeed(i));
+    };
+    if(refs.length===1)select(refs[0]);
+    else mugiChoice(message,refs,select,'Encontré varias opciones. Elige cuál quieres usar.');
+  };
+  if(!intent.type)chooseType();else resolve(intent);
+  return true;
+}
+function mugiReadOrNavigate(raw,message){
+  let n=mugiNorm(raw).replace(/[¿?¡!,]/g,' ').replace(/\s+/g,' ').trim()
+    .replace(/^(?:mugi|oye mugi)\s+/,'');
+  let nav=n.match(/^(?:abre|abrir|ve a|llevame a|ir a)\s+(?:el |la |modulo |seccion )*(.+)$/);
+  if(nav){
+    let q=nav[1],hits=[];
+    for(let m of visibleModules()){
+      if(mugiNorm(name(m))===q)hits.push({module:m.id,section:-1,label:name(m)});
+      for(let s of sectionItems(m))if(mugiNorm(s.label)===q)hits.push({module:m.id,section:s.i,label:name(m)+' / '+s.label});
+    }
+    if(hits.length===1){go(hits[0].module,hits[0].section);message('Abrí '+hits[0].label+'.');return true}
+    if(hits.length>1){mugiChoice(message,hits,x=>{go(x.module,x.section);message('Abrí '+x.label+'.')},'¿Cuál quieres abrir?');return true}
+  }
+  if(!/^(?:cuanto|cuantos|cuanta|cuantas|muestrame|muestra|dime|que tengo|cual es|cuales son)\b/.test(n))return false;
+  let period=/\b(hoy|dia de hoy)\b/.test(n)?'day':/\b(esta semana|semanales)\b/.test(n)?'week':/\b(este mes|mensuales)\b/.test(n)?'month':'all';
+  const inRange=d=>period==='all'||(period==='day'?d===today():inPeriod(d,period));
+  if(/\b(saldo|balance|ahorros)\b/.test(n)){
+    let t=sums();message('Balance acumulado: '+money(t.total)+'. Ahorros: '+money(t.saved)+'.');return true;
+  }
+  if(/\b(pasos)\b/.test(n)){
+    let t=stepTotals();message('Pasos de hoy: '+t.day+'. Esta semana: '+t.week+'. Este mes: '+t.month+'.');return true;
+  }
+  let type=/\b(gastos?|gaste|gastado)\b/.test(n)?'Gasto':/\b(ingresos?|cobre|recibi)\b/.test(n)?'Ingreso':null;
+  if(type){
+    let rows=data.entries.filter(e=>e.type===type&&inRange(e.date)),total=rows.reduce((s,e)=>s+Number(e.amount),0);
+    message(type+' · '+money(total)+' en '+rows.length+' registros'+(rows.length?'\n'+rows.slice(0,10).map(e=>e.label+' · '+money(e.amount)+' · '+fmt(e.date)).join('\n'):'')+(rows.length>10?'\nSe muestran los 10 primeros.':''));return true;
+  }
+  if(/\b(objetivos|proyectos)\b/.test(n)){message(data.projects.length+' objetivos: '+data.projects.filter(p=>p.done).length+' completados.');return true}
+  return false;
+}
+// Preserve descriptions of built-in modules across reloads and assign IDs to old records.
+Object.entries(data.moduleDescriptions||{}).forEach(([id,desc])=>{let m=mod(id);if(m)m.desc=desc});
+[...data.entries,...data.savings,...data.exercises,...data.customNotes].forEach(x=>{if(!x.id)x.id=uid()});
+const mugiPreviousBind=bind;
+bind=function(){mugiPreviousBind();bindMugiRecords()};
+
+// Optional model connection. GitHub Pages stays in local mode without a server.
+let mugiAiEnabled=false,mugiAiAvailable=false,mugiAiHistory=[];
+function initMugiAi(){
+  let status=$('mugiaistatus'),wrap=$('mugiaiwrap'),toggle=$('mugiai');
+  if(!status||!wrap||!toggle)return;
+  if(!/^https?:$/.test(location.protocol)||!['localhost','127.0.0.1'].includes(location.hostname))return;
+  fetch('/api/mugi/status').then(r=>r.ok?r.json():null).then(v=>{
+    if(!v?.available)return;
+    mugiAiAvailable=true;wrap.hidden=false;status.textContent='IA opcional · Al activarla se envían mensajes y nombres de elementos a OpenAI.';
+    toggle.onchange=()=>{mugiAiEnabled=toggle.checked;mugiAiHistory=[]};
+  }).catch(()=>{});
+}
+function mugiRemember(role,text){
+  if(!mugiAiEnabled)return;
+  mugiAiHistory.push({role,content:String(text).slice(0,800)});
+  mugiAiHistory=mugiAiHistory.slice(-8);
+}
+async function mugiAiInterpret(command,message){
+  if(!mugiAiAvailable||!mugiAiEnabled)return false;
+  let catalog=mugiEntities().slice(0,150).map(x=>({
+    key:x.key,type:x.type,label:x.label.slice(0,100),
+    path:x.type==='entry'?'Banco / '+x.subtype:x.path.slice(0,120),
+    module:x.module||'',section:x.section??-1
+  }));
+  let response;
+  try{
+    let res=await fetch('/api/mugi/chat',{method:'POST',headers:{'Content-Type':'application/json','X-Mugi-Client':'wara'},
+      body:JSON.stringify({message:command,history:mugiAiHistory.slice(-8),catalog,modules:mugiModuleOptions(),today:today()})});
+    if(!res.ok)throw Error('La conexión con la IA no está disponible.');
+    response=await res.json();
+  }catch{message('No pude conectar con la IA. Puedes seguir usando los comandos locales.');return false}
+  let {action,type,key,fields,target,position,reply}=response;
+  if(typeof reply==='string'&&reply)message(reply);
+  if(action==='chat')return true;
+  if(!['create','edit','delete','move','open'].includes(action)||!Object.hasOwn(mugiTypes,type))return true;
+  let ref=key?mugiRef(key):null;
+  if(action!=='create'&&(!ref||ref.type!==type)){message('Necesito que identifiques el elemento exacto.');return true}
+  if(action==='open'){
+    if(ref.type==='settings')$('custom').click();
+    else if(ref.module&&mod(ref.module))go(ref.module,ref.section??-1);
+    return true;
+  }
+  if(type==='settings'&&action!=='edit'){message('Solo puedo modificar las preferencias.');return true}
+  let allowed=new Set(['title','desc','module','section','blockType','value','source','listId','series','doneLabel','pendingLabel',
+    'type','label','amount','bank','date','notes','done','text','sets','reps','weight','count','parent','cellType','space','person','currency']);
+  let seed={};
+  for(let f of Array.isArray(fields)?fields:[])if(allowed.has(f.name)&&typeof f.value==='string')seed[f.name]=f.value.slice(0,8000);
+  if(action==='move'){if(target&&mugiRef(target))seed.target=target;seed.position=position==='after'?'after':'before'}
+  mugiOpenEditor(action,type,action==='create'?null:key,seed,err=>message(err||'Cambio guardado.'));
+  return true;
+}
+
+// Workspace transfer between browser origins. Local account credentials are excluded.
+function initWaraTransfer(){
+  let exp=$('waraexport'),imp=$('waraimport'),file=$('warafile');
+  if(!exp||!imp||!file)return;
+  exp.onclick=()=>{
+    let blob=new Blob([JSON.stringify({format:'wara-workspace-v1',workspace:data},null,2)],{type:'application/json'});
+    let url=URL.createObjectURL(blob),a=document.createElement('a');
+    a.href=url;a.download='wara-respaldo-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  };
+  imp.onclick=()=>file.click();
+  file.onchange=async()=>{
+    let selected=file.files[0];file.value='';if(!selected)return;
+    try{
+      if(selected.size>5*1024*1024)throw Error();
+      let parsed=JSON.parse(await selected.text()),w=parsed.workspace;
+      if(parsed.format!=='wara-workspace-v1'||!validWaraWorkspace(w))throw Error();
+      if(!await waraConfirm('¿Reemplazar los datos de este espacio por los del respaldo? Exporta una copia antes si quieres conservarlos.'))return;
+      localStorage.setItem(key,JSON.stringify({...initial(),...w}));location.reload();
+    }catch{toast('No se pudo importar el respaldo de Wara.')}
+  };
+}
+function validWaraWorkspace(w){
+  if(!w||typeof w!=='object'||Array.isArray(w)||!w.names||!w.days)return false;
+  for(let k of ['entries','savings','projects','history','exercises'])if(!Array.isArray(w[k]))return false;
+  if(!['USD','DOP','EUR','MXN','COP','ARS','CLP','PEN','GBP'].includes(w.currency))return false;
+  const safe=(v,depth=0)=>{
+    if(depth>20)return false;
+    if(typeof v==='string')return v.length<=10000;
+    if(v===null||typeof v==='boolean'||typeof v==='number')return true;
+    if(typeof v!=='object')return false;
+    return Object.entries(v).every(([k,x])=>!['__proto__','prototype','constructor'].includes(k)&&
+      (!['id','module','listId'].includes(k)||typeof x!=='string'||/^[a-zA-Z0-9_-]*$/.test(x))&&safe(x,depth+1));
+  };
+  return safe(w);
 }
 
 initWaraAssistant();

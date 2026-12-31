@@ -4,6 +4,8 @@ Demo en línea: https://enpoll.github.io/wara/
 
 Demo web estática de Wara para GitHub Pages.
 
+Mugi entiende comandos en lenguaje natural para crear, editar, borrar y reorganizar contenido. Los cambios que modifican datos se presentan para revisión y confirmación. La versión pública funciona localmente en el navegador; no envía los datos a un servicio de IA.
+
 ## Publicación
 
 1. Sube estos archivos a un repositorio público de GitHub.
@@ -15,4 +17,6 @@ El botón Comentarios prepara una incidencia pública en el repositorio cuando l
 
 Los perfiles y datos se guardan en el navegador de cada visitante. Esta demo no sincroniza datos ni ofrece autenticación de servidor. No introduzcas datos financieros sensibles.
 
-Para regenerar la publicación desde el proyecto de trabajo ejecuta `node work/build-wara-pages.cjs`.
+Cada cambio enviado a `main` activa el workflow de GitHub Pages.
+
+La integración opcional con IA generativa y sus pasos de uso local están descritos en [MUGI-IA.md](MUGI-IA.md). GitHub Pages no ejecuta ese servidor.
