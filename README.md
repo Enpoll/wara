@@ -20,3 +20,5 @@ Los perfiles y datos se guardan en el navegador de cada visitante. Esta demo no 
 Cada cambio enviado a `main` activa el workflow de GitHub Pages.
 
 La integración opcional con IA generativa y sus pasos de uso local están descritos en [MUGI-IA.md](MUGI-IA.md). GitHub Pages no ejecuta ese servidor.
+
+El formulario privado de comentarios y su panel administrador se conectan a Supabase. Consulta [FEEDBACK-SETUP.md](FEEDBACK-SETUP.md) para crear el backend, invitar la cuenta administradora y configurar los secretos de despliegue.

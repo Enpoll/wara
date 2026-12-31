@@ -1,0 +1,29 @@
+# Mensajes privados y acceso de administración
+
+Wara conserva GitHub Pages para la interfaz. Supabase guarda los mensajes y autentica al administrador. El formulario público solo puede enviar mensajes por la función `submit-feedback`; las lecturas y cambios de estado requieren una sesión autenticada cuyo correo esté en `feedback_admins`.
+
+## Preparar Supabase
+
+1. Crea un proyecto en Supabase y guarda su Project URL y publishable key (`sb_publishable_...`).
+2. En SQL Editor, ejecuta `supabase/migrations/20261231000000_private_feedback.sql` y después `supabase/migrations/20261231000001_feedback_service_role_grant.sql`.
+3. En Authentication → Users, crea el usuario administrador con el correo autorizado y una contraseña propia. El acceso no usa GitHub.
+4. En SQL Editor, añade el correo autorizado. Sustituye el ejemplo por el correo real:
+
+```sql
+insert into public.feedback_admins(email)
+values (lower(trim('ADMIN_EMAIL_HERE')))
+on conflict (email) do nothing;
+```
+
+5. En Edge Functions → Secrets, crea `FEEDBACK_RATE_SALT` con un valor aleatorio y privado. Después abre Edge Functions → Deploy a new function → Via Editor, llama a la función `submit-feedback`, pega el contenido de `supabase/functions/submit-feedback/index.ts` y despliega. En los detalles de la función, desactiva `Verify JWT`.
+
+`FEEDBACK_RATE_SALT` debe ser un secreto aleatorio de al menos 24 caracteres. No lo pongas en el navegador ni en GitHub. La función usa `@supabase/server` y la secret key predeterminada que Supabase proporciona al runtime. Esa clave nunca se copia al frontend ni a GitHub Pages.
+
+6. El Project URL y la publishable key del proyecto se configuran en el frontend como claves públicas. No agregues una secret key al repositorio.
+7. Cuando la tabla y la función estén desplegadas, un cambio a `main` publicará la conexión.
+
+## Usar el panel
+
+En Wara, abre Comentarios → Acceso de administración e inicia sesión con el correo invitado. El panel permite leer los últimos mensajes y cambiar su estado a Nuevo, En revisión, Atendido o Archivado. Cerrar la ventana cierra la sesión del panel en ese navegador.
+
+Los visitantes envían sin cuenta de GitHub y sin crear una cuenta en Wara. El correo de respuesta es opcional. El contenido queda privado y no se publica como GitHub Issue. El endpoint limita el tamaño y la frecuencia de envíos; los registros internos guardan un hash con sal de la dirección de red para aplicar ese límite.

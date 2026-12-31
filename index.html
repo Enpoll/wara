@@ -395,10 +395,17 @@ h1{font-size:clamp(38px,4vw,58px)}h2{font-size:23px}h3{font-size:19px}
 <label>Título<input name="title" required maxlength="100" placeholder="Resumen breve"></label>
 <label>Descripción<textarea name="details" required maxlength="3000" placeholder="Describe lo ocurrido o tu propuesta"></textarea></label>
 <p class="hint" id="feedbacknotice"></p><p class="hint">Evita incluir contraseñas, datos bancarios o información personal.</p>
-<textarea id="feedbackcopy" hidden readonly aria-label="Reporte para copiar"></textarea><button class="action solid" id="feedbacksubmit">Copiar reporte</button></form></dialog>
+<label>Correo para responder (opcional)<input name="email" type="email" maxlength="254" autocomplete="email" placeholder="tu@correo.com"></label>
+<label class="feedbacktrap" aria-hidden="true">No completar<input name="website" tabindex="-1" autocomplete="off"></label>
+<button class="action solid" id="feedbacksubmit">Enviar comentario</button><button type="button" class="smallbtn" id="feedbackadminopen">Acceso de administración</button></form></dialog>
+<dialog id="feedbackadmindlg" aria-labelledby="feedbackadmintitle"><div class="dialogtop"><h2 id="feedbackadmintitle">Bandeja de comentarios</h2><button type="button" class="iconbtn" onclick="document.getElementById('feedbackadmindlg').close()" aria-label="Cerrar">×</button></div>
+<form id="feedbackadminlogin" class="form"><p class="hint">Acceso privado para administrar los mensajes de Wara.</p><label>Correo<input name="email" type="email" required autocomplete="username"></label><label>Contraseña<input name="password" type="password" required autocomplete="current-password"></label><button class="action solid">Iniciar sesión</button><p class="hint" id="feedbackadminnotice" role="status"></p></form>
+<section id="feedbackadminpanel" hidden><div class="sectionhead"><p class="hint" id="feedbackadminidentity"></p><button class="smallbtn" type="button" id="feedbackadminlogout">Cerrar sesión</button></div><div id="feedbackadminlist" class="feedbackadminlist"></div></section></dialog>
 <style>
 .feedbackbtn{display:flex;align-items:center;gap:7px;padding:8px 10px;border:1px solid var(--line);border-radius:22px;color:#c3c6c5}
 .feedbackbtn:hover{background:#ffffff0d}.feedbackbtn svg{width:17px;height:17px}
+.feedbacktrap{position:absolute!important;left:-10000px!important;top:auto!important;width:1px!important;height:1px!important;overflow:hidden!important}
+.feedbackadminlist{display:grid;gap:10px;max-height:min(58vh,620px);overflow:auto;padding:4px}.feedbackadminitem{background:var(--panel,#f6f6f3);color:var(--ink,#242628);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:8px}.feedbackadminitem p{white-space:pre-wrap;margin:0}.feedbackadminmeta{font-size:12px;color:#737879}.feedbackadmincontrols{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.feedbackadmincontrols select{font:inherit;padding:7px;border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit}
 @media(max-width:900px){.feedbackbtn span{display:none}}
 </style><style>
 .waraassistant{position:fixed;right:24px;bottom:22px;z-index:45;font-family:inherit;color:#eceeeb;display:flex;flex-direction:column;align-items:flex-end;gap:12px}
@@ -1301,37 +1308,64 @@ $('linkchartform').onsubmit=async e=>{
   $('linkchartdlg').close();e.target.reset();render();toast('Gráfica vinculada');
 };
 
-const WARA_FEEDBACK_REPO='';
-function feedbackRepository(){
-  // A build may supply an explicit owner/repository for a custom domain.
-  if(typeof WARA_FEEDBACK_REPO==='string'&&/^[\w.-]+\/[\w.-]+$/.test(WARA_FEEDBACK_REPO))return WARA_FEEDBACK_REPO;
-  let host=location.hostname||'',match=host.match(/^([a-z0-9-]+)\.github\.io$/i);
-  if(!match)return '';
-  let first=(location.pathname||'').split('/').filter(Boolean)[0];
-  return match[1]+'/'+(first&&first!=='index.html'?first:match[1]+'.github.io');
-}
+const WARA_FEEDBACK_CONFIG={url:'https://eewwqeuenslmmkhwolgz.supabase.co',publishableKey:'sb_publishable_kBGuG0LG0AC8sIh3TiNzfg_BCHvRp9Q'};
+let feedbackAdminSession=null;
+function feedbackConfigured(){return /^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(WARA_FEEDBACK_CONFIG.url)&&WARA_FEEDBACK_CONFIG.publishableKey.length>20}
+function feedbackApi(path){return WARA_FEEDBACK_CONFIG.url.replace(/\/$/,'')+path}
 function openFeedback(){
-  let repo=feedbackRepository();
-  $('feedbacknotice').textContent=repo?'Se abrirá una incidencia pública en GitHub. Revisa el texto antes de enviarlo.':
-    'Puedes copiar el reporte. El envío a GitHub estará disponible cuando se publique con un repositorio configurado.';
-  $('feedbacksubmit').textContent=repo?'Abrir incidencia en GitHub':'Copiar reporte';
+  $('feedbacknotice').textContent=feedbackConfigured()?'Tu mensaje se enviará de forma privada al equipo de Wara. No necesitas una cuenta de GitHub.':'El envío privado aún está en configuración. Puedes escribir tu mensaje; se activará cuando conectemos el servicio.';
+  $('feedbacksubmit').disabled=!feedbackConfigured();
   $('feedbackdlg').showModal();
 }
 $('feedbackbtn').onclick=openFeedback;
+$('feedbackadminopen').onclick=()=>{$('feedbackdlg').close();$('feedbackadmindlg').showModal();if(feedbackAdminSession)showFeedbackAdmin()};
 $('feedbackform').onsubmit=async e=>{
-  e.preventDefault();let v=Object.fromEntries(new FormData(e.target)),repo=feedbackRepository();
+  e.preventDefault();let v=Object.fromEntries(new FormData(e.target));
   let title=v.title.trim(),details=v.details.trim();if(!title||!details)return;
-  let body='Tipo: '+v.kind+'\n\nDescripción\n'+details+'\n\nVersión: Wara';
-  if(repo){
-    let url='https://github.com/'+repo+'/issues/new?title='+encodeURIComponent('['+v.kind+'] '+title)+'&body='+encodeURIComponent(body);
-    window.open(url,'_blank','noopener,noreferrer');
-    $('feedbackdlg').close();e.target.reset();toast('Revisa y envía el reporte en GitHub.');
-  }else{
-    let report='['+v.kind+'] '+title+'\n\n'+body;
-    try{await navigator.clipboard.writeText(report);toast('Reporte copiado');$('feedbackdlg').close();e.target.reset()}
-    catch{let out=$('feedbackcopy');out.hidden=false;out.value=report;out.focus();out.select()}
-  }
+  if(v.website)return;
+  if(!feedbackConfigured()){toast('El envío privado aún no está conectado.');return}
+  let submit=$('feedbacksubmit');submit.disabled=true;submit.textContent='Enviando…';
+  try{
+    let res=await fetch(feedbackApi('/functions/v1/submit-feedback'),{method:'POST',headers:{'Content-Type':'application/json','apikey':WARA_FEEDBACK_CONFIG.publishableKey},body:JSON.stringify({kind:v.kind,title,details,email:(v.email||'').trim(),website:v.website||'',version:'Wara'})});
+    if(!res.ok)throw Error('submission failed');
+    $('feedbackdlg').close();e.target.reset();toast('Gracias. Tu mensaje llegó de forma privada.');
+  }catch{ $('feedbacknotice').textContent='No se pudo enviar ahora. Inténtalo de nuevo en unos minutos.'; }
+  finally{submit.disabled=false;submit.textContent='Enviar comentario'}
 };
+function feedbackAdminMessage(text){$('feedbackadminnotice').textContent=text}
+function feedbackAdminHeaders(){return {apikey:WARA_FEEDBACK_CONFIG.publishableKey,Authorization:'Bearer '+feedbackAdminSession.access_token,'Content-Type':'application/json'}}
+function showFeedbackAdmin(){
+  $('feedbackadminlogin').hidden=true;$('feedbackadminpanel').hidden=false;$('feedbackadminidentity').textContent=feedbackAdminSession.user.email;
+  loadFeedbackAdmin();
+}
+async function feedbackAdminLogin(e){
+  e.preventDefault();if(!feedbackConfigured()){feedbackAdminMessage('El servicio privado todavía no está conectado.');return}
+  let f=e.currentTarget,submit=f.querySelector('button');submit.disabled=true;feedbackAdminMessage('Verificando acceso…');
+  try{
+    let res=await fetch(feedbackApi('/auth/v1/token?grant_type=password'),{method:'POST',headers:{apikey:WARA_FEEDBACK_CONFIG.publishableKey,'Content-Type':'application/json'},body:JSON.stringify({email:f.elements.email.value.trim(),password:f.elements.password.value})});
+    let session=await res.json();if(!res.ok||!session.access_token)throw Error();
+    feedbackAdminSession=session;f.reset();feedbackAdminMessage('');showFeedbackAdmin();
+  }catch{feedbackAdminMessage('No se pudo iniciar sesión. Revisa tus datos o los permisos de administrador.')}
+  finally{submit.disabled=false}
+}
+async function loadFeedbackAdmin(){
+  let list=$('feedbackadminlist');list.textContent='Cargando mensajes…';
+  try{
+    let res=await fetch(feedbackApi('/rest/v1/feedback?select=id,kind,title,details,email,status,created_at&order=created_at.desc&limit=100'),{headers:feedbackAdminHeaders()});
+    if(!res.ok)throw Error();let rows=await res.json();
+    if(!rows.length){list.innerHTML='<p class="hint">Todavía no hay mensajes.</p>';return}
+    list.innerHTML=rows.map(x=>'<article class="feedbackadminitem" data-feedback-id="'+esc(x.id)+'"><div class="feedbackadminmeta">'+esc(x.kind)+' · '+esc(new Date(x.created_at).toLocaleString('es'))+(x.email?' · '+esc(x.email):'')+'</div><h3>'+esc(x.title)+'</h3><p>'+esc(x.details)+'</p><div class="feedbackadmincontrols"><label>Estado <select data-feedback-status>'+[['new','Nuevo'],['in_progress','En revisión'],['resolved','Atendido'],['archived','Archivado']].map(([v,l])=>'<option value="'+v+'" '+(v===x.status?'selected':'')+'>'+l+'</option>').join('')+'</select></label></div></article>').join('');
+    list.querySelectorAll('[data-feedback-status]').forEach(sel=>sel.onchange=()=>updateFeedbackStatus(sel.closest('[data-feedback-id]').dataset.feedbackId,sel.value));
+  }catch{list.textContent='No pude cargar los mensajes. Confirma que este correo tenga acceso de administrador.'}
+}
+async function updateFeedbackStatus(id,status){
+  try{let res=await fetch(feedbackApi('/rest/v1/feedback?id=eq.'+encodeURIComponent(id)),{method:'PATCH',headers:{...feedbackAdminHeaders(),Prefer:'return=minimal'},body:JSON.stringify({status})});if(!res.ok)throw Error();toast('Estado actualizado')}
+  catch{toast('No se pudo actualizar el estado.');loadFeedbackAdmin()}
+}
+function feedbackAdminLogout(){feedbackAdminSession=null;$('feedbackadminpanel').hidden=true;$('feedbackadminlogin').hidden=false;$('feedbackadminlogin').reset();feedbackAdminMessage('Sesión cerrada.')}
+$('feedbackadminlogin').onsubmit=feedbackAdminLogin;
+$('feedbackadminlogout').onclick=feedbackAdminLogout;
+$('feedbackadmindlg').addEventListener('close',()=>{if(feedbackAdminSession)feedbackAdminLogout()});
 
 // Local command assistant. Commands are reviewed before any workspace changes.
 function normalizeWaraCommand(s) {
