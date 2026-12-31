@@ -418,12 +418,12 @@ h1{font-size:clamp(38px,4vw,58px)}h2{font-size:23px}h3{font-size:19px}
 @media(max-width:760px){.waraassistant{right:14px;bottom:14px}.assistanttoggle{width:48px;height:48px}}
 </style>
 <div class="waraassistant" id="waraassistant">
-  <section class="assistantpanel" id="assistantpanel" aria-label="Asistente de Wara" hidden>
-    <div class="assistanthead"><div><b>Asistente Wara</b><small>Comandos locales · Revisa antes de guardar</small></div><button type="button" class="assistantclose" id="assistantclose" aria-label="Cerrar asistente">×</button></div>
+  <section class="assistantpanel" id="assistantpanel" aria-label="Mugi, asistente de Wara" hidden>
+    <div class="assistanthead"><div><b>Mugi</b><small>Comandos locales · Revisa antes de guardar</small></div><button type="button" class="assistantclose" id="assistantclose" aria-label="Cerrar asistente">×</button></div>
     <div class="assistantlog" id="assistantlog" role="log" aria-live="polite"></div>
     <form class="assistantform" id="assistantform"><input name="command" maxlength="400" autocomplete="off" aria-label="Escribe un comando" placeholder="Escribe un comando…"><button type="submit">Enviar</button></form>
   </section>
-  <button type="button" class="assistanttoggle" id="assistanttoggle" aria-label="Abrir asistente Wara" aria-expanded="false" aria-controls="assistantpanel">
+  <button type="button" class="assistanttoggle" id="assistanttoggle" aria-label="Abrir Mugi" aria-expanded="false" aria-controls="assistantpanel">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h15a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-5 3v-3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M8 10h.1m4 0h.1m4 0h.1"/></svg>
   </button>
 </div>
@@ -1419,7 +1419,7 @@ function initWaraAssistant() {
   root.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();open(false)}});
   const examples={entry:'gasté 500 en comida',saving:'ahorré 300',steps:'registra 5000 pasos hoy',training:'marca entrenamiento martes',goal:'crea objetivo aprender japonés',note:'guarda nota estudié kanji'};
   const help=()=> 'Prueba '+Object.keys(examples).sort((a,b)=>(data.assistantUsage[b]||0)-(data.assistantUsage[a]||0)).map(k=>'«'+examples[k]+'»').join(', ')+'. Puedes crear un atajo con «recuerda café como gasté 150 en café».';
-  message('Hola, soy el asistente de Wara. Preparo registros para que los revises antes de guardarlos. Escribe «ayuda» para ver ejemplos.');
+  message('Hola, soy Mugi. Preparo registros para que los revises antes de guardarlos. Escribe «ayuda» para ver ejemplos.');
   form.onsubmit=e=>{
     e.preventDefault();let raw=input.value.trim();if(!raw)return;input.value='';message(raw,'user');
     // User-defined shortcuts are stored only in the current local profile.
