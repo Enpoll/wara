@@ -13,6 +13,51 @@ const headersFor = (origin: string | null) => ({
 });
 const reply = (status: number, body: unknown, origin: string | null) =>
   new Response(JSON.stringify(body), { status, headers: headersFor(origin) });
+const htmlEntities: Record<string, string> = {
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+};
+const escapeHtml = (value: string) => value.replace(/[&<>"']/g, character => htmlEntities[character] || character);
+
+async function notifyAdmin(feedback: { id: string; kind: string; title: string; details: string; email: string | null; created_at: string }) {
+  const apiKey = Deno.env.get('RESEND_API_KEY');
+  if (!apiKey) {
+    console.error('Feedback email notification skipped: RESEND_API_KEY is not configured');
+    return false;
+  }
+  const inboxUrl = 'https://enpoll.github.io/wara/';
+  const from = Deno.env.get('WARA_FEEDBACK_FROM') || 'Wara <onboarding@resend.dev>';
+  const safeTitle = escapeHtml(feedback.title);
+  const safeDetails = escapeHtml(feedback.details);
+  const text = [
+    `Nuevo ${feedback.kind.toLowerCase()} en Wara`,
+    '',
+    feedback.title,
+    '',
+    feedback.details,
+    '',
+    feedback.email ? `Correo para responder: ${feedback.email}` : 'El remitente no dejó correo para responder.',
+    `Fecha: ${new Date(feedback.created_at).toLocaleString('es')}`,
+    '',
+    `Revisar y organizar en la bandeja privada: ${inboxUrl}`,
+  ].join('\n');
+  const response = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      from,
+      to: ['jtpoll205@gmail.com'],
+      ...(feedback.email ? { reply_to: feedback.email } : {}),
+      subject: `[Wara] ${feedback.kind}: ${feedback.title}`,
+      text,
+      html: `<div style="background:#f4f5f3;padding:28px;font-family:Arial,sans-serif;color:#242628"><div style="max-width:600px;margin:auto;background:white;border:1px solid #dedfdb;border-radius:16px;padding:24px"><p style="font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#66706d">Nuevo mensaje · ${escapeHtml(feedback.kind)}</p><h1 style="font-size:23px;margin:12px 0">${safeTitle}</h1><p style="white-space:pre-wrap;line-height:1.6">${safeDetails}</p><p style="font-size:13px;color:#68706e">${feedback.email ? `Responder a: ${escapeHtml(feedback.email)}` : 'El remitente no dejó correo para responder.'}<br>${escapeHtml(new Date(feedback.created_at).toLocaleString('es'))}</p><a href="${inboxUrl}" style="display:inline-block;background:#25292a;color:white;text-decoration:none;padding:11px 16px;border-radius:9px">Abrir bandeja de Wara</a></div></div>`,
+    }),
+  });
+  if (!response.ok) {
+    console.error('Feedback email notification failed', { status: response.status, body: await response.text() });
+    return false;
+  }
+  return true;
+}
 
 export default {
 fetch: withSupabase({ auth: 'none', cors: 'disabled' }, async (request, ctx) => {
@@ -59,11 +104,14 @@ fetch: withSupabase({ auth: 'none', cors: 'disabled' }, async (request, ctx) => 
     return reply(503, { error: 'Submission service unavailable', code: 'rate_limit' }, origin);
   }
   if (!allowed) return reply(429, { error: 'Too many submissions' }, origin);
-  const { error } = await db.from('feedback').insert({ kind, title, details, email: email || null, version: 'Wara' });
-  if (error) {
+  const { data: saved, error } = await db.from('feedback')
+    .insert({ kind, title, details, email: email || null, version: 'Wara' })
+    .select('id,kind,title,details,email,created_at').single();
+  if (error || !saved) {
     console.error('Feedback insert failed', error);
     return reply(503, { error: 'Submission service unavailable', code: 'insert' }, origin);
   }
-  return reply(201, { ok: true }, origin);
+  const emailSent = await notifyAdmin(saved);
+  return reply(201, { ok: true, emailSent }, origin);
 }),
 };

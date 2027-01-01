@@ -16,11 +16,12 @@ on conflict (email) do nothing;
 ```
 
 5. En Edge Functions → Secrets, crea `FEEDBACK_RATE_SALT` con un valor aleatorio y privado. Después abre Edge Functions → Deploy a new function → Via Editor, llama a la función `submit-feedback`, pega el contenido de `supabase/functions/submit-feedback/index.ts` y despliega. En los detalles de la función, desactiva `Verify JWT`.
+6. Para recibir un aviso por correo con cada mensaje nuevo, crea una cuenta en Resend y una API key con permiso **Sending access**. En Edge Functions → Secrets, guarda la clave como `RESEND_API_KEY` y vuelve a desplegar `submit-feedback`. El aviso se envía a `jtpoll205@gmail.com` con el asunto, tipo, descripción y enlace a la bandeja privada. El remitente inicial usa `onboarding@resend.dev`; para enviar desde una dirección de Wara, verifica un dominio propio en Resend y configura `WARA_FEEDBACK_FROM` como otro secreto con una dirección de ese dominio.
 
 `FEEDBACK_RATE_SALT` debe ser un secreto aleatorio de al menos 24 caracteres. No lo pongas en el navegador ni en GitHub. La función usa `@supabase/server` y la secret key predeterminada que Supabase proporciona al runtime. Esa clave nunca se copia al frontend ni a GitHub Pages.
 
-6. El Project URL y la publishable key del proyecto se configuran en el frontend como claves públicas. No agregues una secret key al repositorio.
-7. Cuando la tabla y la función estén desplegadas, un cambio a `main` publicará la conexión.
+7. El Project URL y la publishable key del proyecto se configuran en el frontend como claves públicas. No agregues una secret key al repositorio.
+8. Cuando la tabla y la función estén desplegadas, un cambio a `main` publicará la conexión.
 
 ## Usar el panel
 
