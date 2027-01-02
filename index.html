@@ -2162,8 +2162,14 @@ function applyTheme(theme,animate=true){
   themeLogo.setAttribute('aria-label',themeLogo.title);
   if(animate){
     document.body.classList.remove('theme-changing','theme-transition-luffy','theme-transition-zoro','theme-transition-sanji');
+    document.querySelectorAll('.zoro-cut-scene').forEach(el=>el.remove());
     void document.body.offsetWidth;
     document.body.classList.add('theme-changing','theme-transition-'+data.theme);
+    if(data.theme==='zoro'&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+      const cut=document.createElement('div');cut.className='zoro-cut-scene';cut.setAttribute('aria-hidden','true');
+      cut.innerHTML='<i class="zoro-cut-panel left"></i><i class="zoro-cut-panel right"></i><b class="zoro-cut-slash"></b>';
+      document.body.append(cut);setTimeout(()=>cut.remove(),980)
+    }
     setTimeout(()=>document.body.classList.remove('theme-changing','theme-transition-luffy','theme-transition-zoro','theme-transition-sanji'),820)
   }
   save();if(animate)render();
@@ -2856,6 +2862,42 @@ body[data-theme="sanji"] .sidebar{background:rgba(9,10,11,.96)!important;border-
     background:linear-gradient(135deg,#1a241d 0 49.9%,#54df3b 50.35% 50.75%,#111612 51.2% 100%);
     clip-path:polygon(50% 0,50% 0,50% 100%,50% 100%);
     animation:zoro-cut-right 760ms cubic-bezier(.22,.72,.2,1) both
+  }
+  /* A dedicated overlay makes Zoro's cut visible even when the page itself re-renders. */
+  .zoro-cut-scene{position:fixed;inset:0;z-index:100000;overflow:hidden;pointer-events:none;isolation:isolate}
+  .zoro-cut-panel{position:absolute;inset:0;display:block;opacity:0;will-change:transform,opacity;}
+  .zoro-cut-panel.left{
+    clip-path:polygon(0 0,39% 0,61% 100%,0 100%);
+    background:linear-gradient(135deg,#102015 0%,#1d3923 52%,#0b120d 100%);
+    animation:zoro-panel-left 980ms cubic-bezier(.18,.78,.2,1) both
+  }
+  .zoro-cut-panel.right{
+    clip-path:polygon(39% 0,100% 0,100% 100%,61% 100%);
+    background:linear-gradient(225deg,#0c130e 0%,#1c3321 48%,#101b13 100%);
+    animation:zoro-panel-right 980ms cubic-bezier(.18,.78,.2,1) both
+  }
+  .zoro-cut-slash{position:absolute;display:block;left:50%;top:-28%;height:156%;width:5px;border-radius:99px;
+    background:linear-gradient(180deg,#e5ffd9,#65ff46 24%,#baff9f 52%,#43d92e 78%,#e5ffd9);
+    box-shadow:0 0 8px #aaff91,0 0 24px #62f43e,0 0 52px #47e22f99;
+    transform:translateX(-50%) rotate(-12deg) scaleY(0);transform-origin:50% 0;
+    animation:zoro-visible-slash 420ms cubic-bezier(.2,.7,.2,1) both}
+  @keyframes zoro-visible-slash{
+    0%{opacity:0;transform:translateX(-50%) rotate(-12deg) scaleY(0)}
+    12%{opacity:1}
+    58%{opacity:1;transform:translateX(-50%) rotate(-12deg) scaleY(1)}
+    100%{opacity:0;transform:translateX(-50%) rotate(-12deg) scaleY(1)}
+  }
+  @keyframes zoro-panel-left{
+    0%,24%{opacity:0;transform:translateX(0)}
+    30%{opacity:1;transform:translateX(0)}
+    55%{opacity:1;transform:translateX(0)}
+    100%{opacity:0;transform:translateX(-112%)}
+  }
+  @keyframes zoro-panel-right{
+    0%,24%{opacity:0;transform:translateX(0)}
+    30%{opacity:1;transform:translateX(0)}
+    55%{opacity:1;transform:translateX(0)}
+    100%{opacity:0;transform:translateX(112%)}
   }
   @keyframes zoro-cut-left{
     0%{opacity:0;clip-path:polygon(50% 0,50% 0,50% 100%,50% 100%);transform:translateX(0)}
