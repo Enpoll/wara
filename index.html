@@ -1115,11 +1115,12 @@ function bindTables(){
 }
 
 function bankDistribution(t){
+  const zoro=document.body.dataset.theme==='zoro';
   let available=t.total-t.saved;
   let parts=[
-    {label:'Disponible',value:Math.max(0,available),color:'#536f85'},
-    {label:'Gastado',value:Math.max(0,t.expense),color:'#50555b'},
-    {label:'Ahorrado',value:Math.max(0,t.saved),color:'#56796e'}
+    {label:'Disponible',value:Math.max(0,available),color:zoro?'#45c62c':'#536f85'},
+    {label:'Gastado',value:Math.max(0,t.expense),color:zoro?'#93636c':'#50555b'},
+    {label:'Ahorrado',value:Math.max(0,t.saved),color:zoro?'#638b62':'#56796e'}
   ];
   let total=parts.reduce((n,p)=>n+p.value,0),angle=0;
   parts.forEach(p=>{p.percent=total?p.value/total*100:0;p.start=angle;angle+=p.percent;p.end=angle});
@@ -1143,7 +1144,7 @@ let projectPeriod='month';
 const chartColors=['#536f85','#56796e','#50555b','#8a705c','#74718a','#879060'];
 const chartPalettes={Wara:chartColors,Océano:['#426b83','#699da3','#7e8ca7','#597b78'],Tierra:['#8a705c','#a68b69','#74735d','#a5796e']};
 function metricChart(title,parts,note='',palette='Wara'){
-  let colors=chartPalettes[palette]||chartColors;
+  let colors=document.body.dataset.theme==='zoro'?['#45c62c','#638b62','#93636c','#8cae57','#45684a','#be8a4c']:(chartPalettes[palette]||chartColors);
   let total=parts.reduce((s,p)=>s+Math.max(0,Number(p.value)||0),0),at=0;
   let slices=parts.map((p,i)=>{
     let start=at;at+=total?Math.max(0,Number(p.value)||0)/total*100:0;
@@ -2155,11 +2156,186 @@ function applyTheme(theme,animate=true){
   themeLogo.title=data.theme==='zoro'?'Tema Zoro · clic para cambiar a Luffy':'Tema Luffy · clic para cambiar a Zoro';
   themeLogo.setAttribute('aria-label',themeLogo.title);
   if(animate){document.body.classList.remove('theme-changing');void document.body.offsetWidth;document.body.classList.add('theme-changing');setTimeout(()=>document.body.classList.remove('theme-changing'),560)}
-  save();
+  save();if(animate)render();
 }
 applyTheme(data.theme,false);
 themeLogo.onclick=()=>applyTheme(data.theme==='zoro'?'luffy':'zoro');
 themeLogo.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();themeLogo.click()}};
 render();
 </script>
+<style>
+/* Zoro theme: shared surfaces and legibility across built-in and custom modules. */
+body[data-theme="zoro"]{
+  --bg:#151a16;--side:#111712;--soft:#273229;--ink:#f1f4ed;--muted:#bdc7ba;
+  --line:#435247;--hover:#2d3b2e;--active:#36503a;
+  background:radial-gradient(ellipse at 75% 0%,#28372b 0%,#1b241d 42%,#121713 100%)!important;
+  color:var(--ink)
+}
+body[data-theme="zoro"] .workspace{background:rgba(18,24,19,.55)!important;color:var(--ink)}
+body[data-theme="zoro"] .sidebar{background:rgba(16,23,17,.76)!important;border-color:#3c4d3e!important}
+body[data-theme="zoro"] .dockbubble,
+body[data-theme="zoro"] .sidebar #custom,
+body[data-theme="zoro"] .sidebar .profilebtn{
+  background:linear-gradient(155deg,rgba(47,65,49,.91),rgba(24,34,26,.94))!important;
+  border-color:#536a55!important;color:#eaf2e7!important
+}
+body[data-theme="zoro"] .dockpop,
+body[data-theme="zoro"] .modulemenu,
+body[data-theme="zoro"] .accountmenu{
+  background:linear-gradient(145deg,rgba(39,54,41,.98),rgba(24,34,26,.99))!important;
+  border-color:#506451!important;color:#eff4eb!important
+}
+body[data-theme="zoro"] .dockpophead,
+body[data-theme="zoro"] .dockadd,
+body[data-theme="zoro"] .accountheading{border-color:#506451!important}
+body[data-theme="zoro"] .dockpophead small,
+body[data-theme="zoro"] .dockempty,
+body[data-theme="zoro"] .dockadd{color:#c1cdbd!important}
+body[data-theme="zoro"] .dockbubble .navrow,
+body[data-theme="zoro"] .dockbubble #addmodule{color:#e1eadf!important}
+body[data-theme="zoro"] .dockbubble .navrow.selected,
+body[data-theme="zoro"] .dockbubble .navrow.dockactive{background:#3c5a3e!important;color:#fff!important}
+body[data-theme="zoro"] .sidebar .navrow.selected,
+body[data-theme="zoro"] .sidebar .child.selected,
+body[data-theme="zoro"] .sidebar .navrow:hover,
+body[data-theme="zoro"] .sidebar .child:hover{background:rgba(85,125,83,.28)!important;color:#f0f6ed!important}
+body[data-theme="zoro"] .sidebar .navrow,
+body[data-theme="zoro"] .sidebar .child,
+body[data-theme="zoro"] .sidebar .footbtn{color:#d2dbcf!important}
+body[data-theme="zoro"] .sidebar .avatar{background:#52704f!important;color:#fff!important}
+
+body[data-theme="zoro"] .summary,
+body[data-theme="zoro"] .modulecard,
+body[data-theme="zoro"] .panel,
+body[data-theme="zoro"] .stat,
+body[data-theme="zoro"] .history,
+body[data-theme="zoro"] .tablebox,
+body[data-theme="zoro"] .guide,
+body[data-theme="zoro"] .foldercard{
+  --ink:#f1f4ed;--muted:#c0c9bd;--line:#465548;--soft:#29352b;
+  color:#f1f4ed!important;border-color:#465548!important;
+  background:linear-gradient(145deg,#263429,#1d281f)!important;
+  box-shadow:0 8px 24px rgba(0,0,0,.12)
+}
+body[data-theme="zoro"] .summary{background:linear-gradient(115deg,#2a3d2d,#213126)!important;border-color:#526c53!important}
+body[data-theme="zoro"] .modulecard:nth-child(3n+2),
+body[data-theme="zoro"] .foldercard:nth-child(3n+2){background:linear-gradient(145deg,#302d29,#252a24)!important}
+body[data-theme="zoro"] .modulecard:nth-child(3n),
+body[data-theme="zoro"] .foldercard:nth-child(3n){background:linear-gradient(145deg,#2d3028,#222a22)!important}
+body[data-theme="zoro"] .modulecard:hover,
+body[data-theme="zoro"] .foldercard:hover{background:linear-gradient(145deg,#344735,#293a2b)!important;border-color:#668368!important}
+body[data-theme="zoro"] .modulecard h3,
+body[data-theme="zoro"] .foldercard h3,
+body[data-theme="zoro"] .panel h3,
+body[data-theme="zoro"] .tablebox h3,
+body[data-theme="zoro"] .guide h3,
+body[data-theme="zoro"] .stat strong,
+body[data-theme="zoro"] .history b,
+body[data-theme="zoro"] .summary .hint,
+body[data-theme="zoro"] .summary .summarydetail,
+body[data-theme="zoro"] .summary .summaryvalue,
+body[data-theme="zoro"] .modulecard .cardactivity b{color:#f1f4ed!important}
+body[data-theme="zoro"] .summary .summaryvalue{color:#75df57!important}
+body[data-theme="zoro"] .modulecard .desc,
+body[data-theme="zoro"] .foldercard p,
+body[data-theme="zoro"] .modulecard .cardactivity,
+body[data-theme="zoro"] .modulecard .cardactivity time,
+body[data-theme="zoro"] .hint,
+body[data-theme="zoro"] .lead,
+body[data-theme="zoro"] .summarydetail,
+body[data-theme="zoro"] .noticebar,
+body[data-theme="zoro"] .chartnote,
+body[data-theme="zoro"] .legendrow small,
+body[data-theme="zoro"] .metricperiod label{color:#c0c9bd!important}
+body[data-theme="zoro"] .tileicon,
+body[data-theme="zoro"] .modulecard .tileicon,
+body[data-theme="zoro"] .history .tileicon,
+body[data-theme="zoro"] .foldercard .tileicon,
+body[data-theme="zoro"] .guide .tileicon,
+body[data-theme="zoro"] .dockpophead .tileicon{
+  background:#344837!important;border-color:#58705a!important;color:#f2f6ef!important
+}
+body[data-theme="zoro"] .tileicon svg,
+body[data-theme="zoro"] .navrow svg,
+body[data-theme="zoro"] .footbtn svg{color:inherit;stroke:currentColor}
+body[data-theme="zoro"] .summarycell+.summarycell,
+body[data-theme="zoro"] .cardactivity,
+body[data-theme="zoro"] .historyrow+.historyrow,
+body[data-theme="zoro"] .record,
+body[data-theme="zoro"] .legendrow+.legendrow{border-color:#4b5b4c!important}
+
+body[data-theme="zoro"] .bankchart{background:linear-gradient(145deg,#26372a,#1b261e)!important}
+body[data-theme="zoro"] .donut{box-shadow:0 0 0 1px #81917b,0 8px 23px #0004}
+body[data-theme="zoro"] .donuthole{background:#18231a!important;color:#eff4eb!important;box-shadow:inset 0 0 0 1px #526853}
+body[data-theme="zoro"] .legendrow b,
+body[data-theme="zoro"] .legendrow strong{color:#f1f4ed!important}
+body[data-theme="zoro"] .legenddot{outline:1px solid #d4dfd0;outline-offset:2px}
+body[data-theme="zoro"] .stepmetrics>div{background:#304033!important;border-color:#526853!important}
+body[data-theme="zoro"] .stepmetrics strong{color:#f1f4ed!important}
+body[data-theme="zoro"] .day.checked,
+body[data-theme="zoro"] .day.checked:hover{background:#42c62b!important;color:#11200f!important;border-color:#72e65a!important}
+body[data-theme="zoro"] .day:not(.checked){background:#1b251d!important;color:#d5dfd2!important;border-color:#748673!important}
+
+body[data-theme="zoro"] .topbar{border-color:#39473b!important}
+body[data-theme="zoro"] .crumb,
+body[data-theme="zoro"] .crumb b{color:#d5dfd2!important}
+body[data-theme="zoro"] .searchbtn,
+body[data-theme="zoro"] .feedbackbtn{background:linear-gradient(145deg,rgba(48,65,50,.94),rgba(29,41,31,.97))!important;border-color:#536a55!important;color:#edf4ea!important}
+body[data-theme="zoro"] .searchbtn:hover,
+body[data-theme="zoro"] .feedbackbtn:hover{border-color:#7ba17a!important;background:#344a36!important}
+body[data-theme="zoro"] kbd{border-color:#617460!important;color:#dce6d8!important}
+body[data-theme="zoro"] dialog,
+body[data-theme="zoro"] .accountmenu,
+body[data-theme="zoro"] #modulemenu{background:#202b22!important;border-color:#506451!important;color:#f1f4ed!important}
+body[data-theme="zoro"] dialog h2,
+body[data-theme="zoro"] dialog h3{color:#f1f4ed!important}
+body[data-theme="zoro"] dialog label,
+body[data-theme="zoro"] dialog p,
+body[data-theme="zoro"] #confirmmessage{color:#c2ccbf!important}
+body[data-theme="zoro"] .form input,
+body[data-theme="zoro"] .form textarea,
+body[data-theme="zoro"] .form select,
+body[data-theme="zoro"] .searchinput,
+body[data-theme="zoro"] .settingsrow input,
+body[data-theme="zoro"] .seriesrow input,
+body[data-theme="zoro"] .metricperiod select,
+body[data-theme="zoro"] .select{background:#18221a!important;color:#f1f4ed!important;border-color:#526853!important}
+body[data-theme="zoro"] .action,
+body[data-theme="zoro"] .smallbtn,
+body[data-theme="zoro"] .subtabs button{background:#2b392d!important;color:#edf4ea!important;border-color:#526853!important}
+body[data-theme="zoro"] .action.solid,
+body[data-theme="zoro"] .subtabs button.on{background:#39b927!important;color:#10200d!important;border-color:#59d343!important}
+body[data-theme="zoro"] .logo{background:transparent!important;box-shadow:none!important;border-radius:0!important;width:49px;height:49px}
+body[data-theme="zoro"] .logo img{width:100%!important;height:100%!important;object-fit:contain;filter:drop-shadow(0 1px 2px #0008)}
+body[data-theme="zoro"] .brandname .wordmark{filter:drop-shadow(0 2px 2px #0008)}
+body[data-theme="zoro"] .modulemenu button:hover,
+body[data-theme="zoro"] .modulemenu button:focus-visible,
+body[data-theme="zoro"] .accountmenu button:hover{background:#364a38!important}
+body[data-theme="zoro"] .modulemenu #menudelete{color:#ffb8ad!important}
+
+/* Mugi's floating launcher and conversation inherit Zoro surfaces too. */
+body[data-theme="zoro"] [id*="mugi"],body[data-theme="zoro"] [class*="mugi"]{accent-color:#48c530}
+body[data-theme="zoro"] .mugipanel,
+body[data-theme="zoro"] .mugiwindow,
+body[data-theme="zoro"] .mugi-chat,
+body[data-theme="zoro"] .mugi-panel{background:#202b22!important;border-color:#506451!important;color:#edf4ea!important}
+body[data-theme="zoro"] .mugi-message.assistant,
+body[data-theme="zoro"] .mugi-bubble.assistant{background:#2c3a2e!important;color:#edf4ea!important}
+body[data-theme="zoro"] .assistantpanel{background:linear-gradient(145deg,#243326,#1a241c)!important;border-color:#536b54!important;color:#f1f4ed!important}
+body[data-theme="zoro"] .assistanthead,
+body[data-theme="zoro"] .assistantform{border-color:#4a5d4b!important}
+body[data-theme="zoro"] .assistanthead small{color:#c1cdbd!important}
+body[data-theme="zoro"] .assistantclose{color:#e4eee0!important}
+body[data-theme="zoro"] .assistantmsg{background:#344636!important;color:#f1f4ed!important}
+body[data-theme="zoro"] .assistantmsg.user{background:#d5dfcf!important;color:#18231a!important}
+body[data-theme="zoro"] .assistanttoggle{background:#3c5a3e!important;color:#f2f6ef!important;border-color:#6d8d6b!important}
+body[data-theme="zoro"] .assistanttoggle:hover{background:#4b704d!important}
+body[data-theme="zoro"] .assistantform input{background:#172119!important;border-color:#526853!important;color:#f1f4ed!important}
+body[data-theme="zoro"] .assistantform input::placeholder{color:#aebba9!important}
+body[data-theme="zoro"] .assistantform button,
+body[data-theme="zoro"] .assistantactions button:first-child{background:#42bd2c!important;color:#11200e!important;border-color:#61d84b!important}
+body[data-theme="zoro"] .assistantactions button,
+body[data-theme="zoro"] .assistantchoices button{background:#2c3c2e!important;color:#eff4ec!important;border-color:#58705a!important}
+@media(prefers-reduced-motion:no-preference){body[data-theme="zoro"] .modulecard,body[data-theme="zoro"] .panel,body[data-theme="zoro"] .foldercard{transition:background .24s ease,border-color .24s ease,color .24s ease,box-shadow .24s ease}}
+</style>
 </body></html>
