@@ -2787,11 +2787,14 @@ body[data-theme="luffy"]{
 }
 body[data-theme="luffy"] .workspace{
   background-image:
-    repeating-linear-gradient(168deg,transparent 0 12px,rgba(91,68,29,.105) 12px 13px,rgba(255,239,177,.075) 14px 15px,transparent 16px 29px),
-    repeating-linear-gradient(12deg,rgba(255,247,213,.035) 0 1px,transparent 1px 18px),
+    repeating-linear-gradient(0deg,rgba(95,70,31,.055) 0 1px,transparent 1px 8px),
+    linear-gradient(166deg,transparent 0 43%,rgba(91,65,28,.22) 44% 47%,transparent 48% 100%),
+    linear-gradient(162deg,transparent 0 17%,rgba(255,239,181,.15) 18% 20%,transparent 21% 100%),
+    linear-gradient(171deg,transparent 0 70%,rgba(104,75,34,.16) 71% 73%,transparent 74% 100%),
     radial-gradient(ellipse at 75% 0%,rgba(239,220,154,.24),transparent 58%),
     linear-gradient(145deg,#b5a064,#a28c53)!important;
-  background-attachment:fixed!important;color:#211d16!important
+  background-size:auto,58px 36px,71px 42px,63px 39px,auto,auto;
+  background-repeat:repeat!important;background-attachment:fixed!important;color:#211d16!important
 }
 body[data-theme="luffy"] .sidebar{background:linear-gradient(180deg,#c13a41,#a92d35 48%,#85232b)!important;border-color:#762027!important;box-shadow:1px 0 0 #f1a09a33}
 body[data-theme="luffy"] .dockbubble{
@@ -2807,10 +2810,11 @@ body[data-theme="luffy"] .dockbubble #addmodule:hover{background:#d64d54!importa
 body[data-theme="luffy"] .sidebar #custom,
 body[data-theme="luffy"] .sidebar .profilebtn{background:#92252d!important;border-color:#e17a7f!important;color:#fff!important}
 body[data-theme="luffy"] .sidebar .avatar{background:#506cb5!important;color:#fff!important}
-body[data-theme="luffy"] .modulecard,
-body[data-theme="luffy"] .foldercard{background:linear-gradient(145deg,#344b7c,#293d68)!important;border-color:#5c76ad!important;color:#f7f5ef!important;box-shadow:0 8px 22px #202e4b24}
-body[data-theme="luffy"] .modulecard:hover,
-body[data-theme="luffy"] .foldercard:hover{background:linear-gradient(145deg,#3b568d,#304777)!important;border-color:#8298ca!important}
+body[data-theme="luffy"] .summary,
+body[data-theme="luffy"] .modulegrid .modulecard:nth-child(n),
+body[data-theme="luffy"] .foldergrid .foldercard:nth-child(n){background:linear-gradient(145deg,#344b7c,#293d68)!important;border-color:#5c76ad!important;color:#f7f5ef!important;box-shadow:0 8px 22px #202e4b24}
+body[data-theme="luffy"] .modulegrid .modulecard:nth-child(n):hover,
+body[data-theme="luffy"] .foldergrid .foldercard:nth-child(n):hover{background:linear-gradient(145deg,#3b568d,#304777)!important;border-color:#8298ca!important}
 body[data-theme="luffy"] .modulecard h3,
 body[data-theme="luffy"] .foldercard h3{color:#fffaf0!important}
 body[data-theme="luffy"] .modulecard .desc,
@@ -2818,8 +2822,8 @@ body[data-theme="luffy"] .foldercard p,
 body[data-theme="luffy"] .modulecard .cardactivity,
 body[data-theme="luffy"] .modulecard .cardactivity time{color:#dce4f5!important}
 body[data-theme="luffy"] .modulecard .cardactivity{border-color:#8292b5!important}
-body[data-theme="luffy"] .modulecard .tileicon,
-body[data-theme="luffy"] .foldercard .tileicon{background:#ebcf59!important;border-color:#f6e182!important;color:#28241a!important}
+body[data-theme="luffy"] .modulegrid .modulecard .tileicon,
+body[data-theme="luffy"] .foldergrid .foldercard .tileicon{background:#ebcf59!important;border-color:#f6e182!important;color:#28241a!important}
 body[data-theme="luffy"] .intro h1,
 body[data-theme="luffy"] .intro .eyebrow,
 body[data-theme="luffy"] .intro .lead,
@@ -2834,7 +2838,7 @@ body[data-theme="luffy"] .crumb,
 body[data-theme="luffy"] .crumb b{color:#282318!important}
 body[data-theme="luffy"] .searchbtn,
 body[data-theme="luffy"] .feedbackbtn{background:linear-gradient(145deg,#343b4b,#20232a)!important;border-color:#596174!important;color:#f4f1ed!important}
-body[data-theme="luffy"] .summary .summaryvalue{color:#f4f1ed!important}
+body[data-theme="luffy"] .summary .summaryvalue{color:#ebcf59!important}
 body[data-theme="luffy"] .modulecard:nth-child(3n) .tileicon,
 body[data-theme="luffy"] .foldercard:nth-child(3n) .tileicon{background:#ebcf59!important;color:#28241a!important}
 body[data-theme="luffy"] .action.solid,
