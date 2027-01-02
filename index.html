@@ -2172,14 +2172,8 @@ function applyTheme(theme,animate=true){
     }
     if(data.theme==='sanji'&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
       const fire=document.createElement('div');fire.className='sanji-flame-scene';fire.setAttribute('aria-hidden','true');
-      const flames=[
-        [12,-2,180,0,135,0],[34,-2,180,0,145,75],[66,-2,180,0,135,145],[88,-2,180,0,145,220],
-        [12,102,0,0,-135,55],[34,102,0,0,-145,130],[66,102,0,0,-135,205],[88,102,0,0,-145,280],
-        [-2,16,90,135,0,110],[-2,40,90,145,0,185],[-2,64,90,135,0,250],[-2,88,90,145,0,320],
-        [102,16,-90,-135,0,25],[102,40,-90,-145,0,95],[102,64,-90,-135,0,165],[102,88,-90,-145,0,235]
-      ];
-      fire.innerHTML=flames.map(([x,y,rotation,travelX,travelY,delay])=>`<i class="sanji-flame" style="--x:${x}%;--y:${y}%;--r:${rotation}deg;--tx:${travelX}px;--ty:${travelY}px;--delay:${delay}ms"></i>`).join('');
-      document.body.append(fire);setTimeout(()=>fire.remove(),1600)
+      fire.innerHTML='<i class="sanji-fire-curtain top"></i><i class="sanji-fire-curtain bottom"></i>';
+      document.body.append(fire);setTimeout(()=>fire.remove(),1900)
     }
     setTimeout(()=>document.body.classList.remove('theme-changing','theme-transition-luffy','theme-transition-zoro','theme-transition-sanji'),820)
   }
@@ -2952,33 +2946,46 @@ body[data-theme="sanji"] .sidebar{background:rgba(9,10,11,.96)!important;border-
     100%{opacity:0;clip-path:polygon(52% 0,100% 0,100% 100%,48% 100%);transform:translateX(110%)}
   }
 
-  /* Sanji: a ring of flames rushes in from every edge, then burns away. */
+  /* Sanji: a continuous fire curtain heats from red to blue, then parts to reveal the theme. */
   body.theme-transition-sanji::before,
   body.theme-transition-sanji::after{content:none!important}
   .sanji-flame-scene{position:fixed;inset:0;z-index:100000;overflow:hidden;pointer-events:none;isolation:isolate}
-  .sanji-flame-scene::before{content:"";position:absolute;inset:-12%;opacity:0;
-    background:radial-gradient(ellipse at center,rgba(255,130,30,.28),transparent 62%),
-      linear-gradient(90deg,rgba(151,26,22,.4),transparent 25% 75%,rgba(151,26,22,.4));
-    animation:sanji-heat 1280ms ease-out both}
-  .sanji-flame{position:absolute;left:var(--x);top:var(--y);display:block;width:clamp(100px,13vw,210px);height:clamp(190px,32vh,340px);
-    opacity:0;transform:translate(-50%,-50%) translate(var(--tx),var(--ty)) rotate(var(--r)) scale(.12);
-    transform-origin:50% 82%;will-change:transform,opacity;
-    clip-path:polygon(50% 0,57% 16%,69% 27%,70% 42%,88% 57%,84% 73%,69% 89%,58% 100%,39% 100%,24% 88%,13% 74%,12% 59%,29% 43%,30% 28%,42% 17%);
-    background:radial-gradient(ellipse at 50% 78%,#fff6a6 0 9%,#ffcf45 21%,#f07823 46%,#bd3426 72%,#691426 100%);
-    filter:drop-shadow(0 0 14px #ef6b27) drop-shadow(0 0 34px #bd342688);
-    animation:sanji-flame-burst 1200ms var(--delay) cubic-bezier(.18,.75,.22,1) both}
-  @keyframes sanji-heat{
-    0%,100%{opacity:0;transform:scale(.82)}
-    28%{opacity:.88;transform:scale(1.06)}
-    58%{opacity:.72;transform:scale(1.12)}
-  }
-  @keyframes sanji-flame-burst{
-    0%{opacity:0;transform:translate(-50%,-50%) translate(var(--tx),var(--ty)) rotate(var(--r)) scale(.12)}
-    18%{opacity:.95}
-    48%{opacity:1;transform:translate(-50%,-50%) translate(0,0) rotate(var(--r)) scale(1.12)}
-    66%{opacity:.9;transform:translate(-50%,-50%) translate(0,0) rotate(var(--r)) scale(1.28)}
-    100%{opacity:0;transform:translate(-50%,-50%) translate(0,0) rotate(var(--r)) scale(.74)}
-  }
+  .sanji-flame-scene::before{content:"";position:absolute;inset:0;opacity:0;z-index:0;
+    background:radial-gradient(ellipse at center,rgba(255,92,20,.48),transparent 72%);
+    animation:sanji-fire-glow 1700ms ease-in-out both}
+  .sanji-fire-curtain{position:absolute;left:0;width:100%;height:59%;display:block;overflow:hidden;
+    will-change:transform;filter:drop-shadow(0 0 18px #ed451c88)}
+  .sanji-fire-curtain.top{top:0;clip-path:polygon(0 0,100% 0,100% 78%,96% 72%,92% 84%,87% 74%,82% 87%,77% 74%,71% 86%,65% 75%,59% 88%,53% 74%,46% 86%,39% 74%,32% 87%,25% 74%,18% 85%,11% 73%,5% 84%,0 75%);
+    background:radial-gradient(ellipse 15% 55% at 12% 100%,#ffda5b 0%,#fa541b 48%,transparent 100%),
+      radial-gradient(ellipse 18% 62% at 38% 100%,#ffc445 0%,#e73717 51%,transparent 100%),
+      radial-gradient(ellipse 16% 60% at 67% 100%,#ffd15a 0%,#ed3e17 50%,transparent 100%),
+      radial-gradient(ellipse 14% 54% at 91% 100%,#ffdc62 0%,#e83b17 48%,transparent 100%),
+      linear-gradient(180deg,#371219 0%,#821c19 38%,#d52d15 71%,#ff7a20 92%,#ffd057 100%);
+    animation:sanji-curtain-top 1700ms cubic-bezier(.18,.76,.2,1) both}
+  .sanji-fire-curtain.bottom{bottom:0;clip-path:polygon(0 25%,5% 16%,11% 27%,18% 15%,25% 26%,32% 13%,39% 26%,46% 14%,53% 26%,59% 12%,65% 25%,71% 14%,77% 26%,82% 13%,87% 26%,92% 16%,96% 28%,100% 22%,100% 100%,0 100%);
+    background:radial-gradient(ellipse 15% 55% at 12% 0%,#ffda5b 0%,#fa541b 48%,transparent 100%),
+      radial-gradient(ellipse 18% 62% at 38% 0%,#ffc445 0%,#e73717 51%,transparent 100%),
+      radial-gradient(ellipse 16% 60% at 67% 0%,#ffd15a 0%,#ed3e17 50%,transparent 100%),
+      radial-gradient(ellipse 14% 54% at 91% 0%,#ffdc62 0%,#e83b17 48%,transparent 100%),
+      linear-gradient(0deg,#371219 0%,#821c19 38%,#d52d15 71%,#ff7a20 92%,#ffd057 100%);
+    animation:sanji-curtain-bottom 1700ms cubic-bezier(.18,.76,.2,1) both}
+  .sanji-fire-curtain::before{content:"";position:absolute;inset:0;z-index:1;opacity:0;
+    background:radial-gradient(ellipse 18% 56% at 14% 100%,#71f7ff 0%,#0983ee 47%,transparent 100%),
+      radial-gradient(ellipse 18% 62% at 39% 100%,#63daff 0%,#064abe 51%,transparent 100%),
+      radial-gradient(ellipse 17% 59% at 67% 100%,#82f9ff 0%,#0a72dc 50%,transparent 100%),
+      radial-gradient(ellipse 15% 55% at 91% 100%,#64dfff 0%,#093db7 48%,transparent 100%),
+      linear-gradient(180deg,#071a50 0%,#073da8 43%,#087be5 74%,#36e7ff 100%);
+    mix-blend-mode:screen;animation:sanji-blue-heat 1700ms ease-in-out both}
+  .sanji-fire-curtain::after{content:"";position:absolute;inset:0;z-index:2;opacity:.42;
+    background:repeating-linear-gradient(104deg,transparent 0 13px,rgba(255,226,153,.19) 14px 16px,transparent 17px 31px),
+      repeating-linear-gradient(82deg,transparent 0 23px,rgba(66,12,20,.2) 24px 26px,transparent 27px 43px);
+    background-size:47px 100%,61px 100%;mix-blend-mode:overlay}
+  .sanji-fire-curtain.bottom::before{transform:rotate(180deg)}
+  .sanji-fire-curtain.bottom::after{transform:rotate(180deg)}
+  @keyframes sanji-curtain-top{0%{transform:translateY(-110%)}18%,70%{transform:translateY(0)}100%{transform:translateY(-112%)}}
+  @keyframes sanji-curtain-bottom{0%{transform:translateY(110%)}18%,70%{transform:translateY(0)}100%{transform:translateY(112%)}}
+  @keyframes sanji-blue-heat{0%,30%{opacity:0}52%{opacity:.78}69%,82%{opacity:1}100%{opacity:1}}
+  @keyframes sanji-fire-glow{0%,100%{opacity:0}24%{opacity:.75}58%{opacity:.36}72%{opacity:.62}}
 }
 @media(prefers-reduced-motion:reduce){
   body.theme-transition-luffy::before,body.theme-transition-luffy::after,
