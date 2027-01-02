@@ -2503,4 +2503,94 @@ body[data-theme="sanji"] .assistantactions button,
 body[data-theme="sanji"] .assistantchoices button{background:#41475c!important;color:#f4f3ed!important;border-color:#74798d!important}
 @media(prefers-reduced-motion:no-preference){body[data-theme="sanji"] .modulecard,body[data-theme="sanji"] .panel,body[data-theme="sanji"] .foldercard{transition:background .24s ease,border-color .24s ease,color .24s ease,box-shadow .24s ease}}
 </style>
+<style>
+/* Refined Sanji balance: suit-dark background, blue-led UI, restrained yellow accents. */
+body[data-theme="sanji"]{
+  --bg:#101216;--side:#101217;--soft:#202633;--line:#3d4555;--hover:#30394a;--active:#678de6;
+  background:radial-gradient(ellipse at 76% 0%,#20283a 0%,#141821 42%,#0e1014 100%)!important
+}
+body[data-theme="sanji"] .workspace{background:rgba(13,15,20,.42)!important}
+body[data-theme="sanji"] .sidebar{background:rgba(13,15,20,.86)!important;border-color:#2c3341!important}
+body[data-theme="sanji"] .dockbubble,
+body[data-theme="sanji"] .sidebar #custom,
+body[data-theme="sanji"] .sidebar .profilebtn{
+  background:linear-gradient(155deg,rgba(55,63,81,.94),rgba(25,29,38,.97))!important;
+  border-color:#56617a!important
+}
+body[data-theme="sanji"] .dockpop,
+body[data-theme="sanji"] .modulemenu,
+body[data-theme="sanji"] .accountmenu{background:linear-gradient(145deg,#292f3e,#171b23)!important;border-color:#505b71!important}
+body[data-theme="sanji"] .dockbubble .navrow.selected,
+body[data-theme="sanji"] .dockbubble .navrow.dockactive,
+body[data-theme="sanji"] .sidebar .navrow.selected,
+body[data-theme="sanji"] .sidebar .child.selected{background:#678de6!important;color:#101521!important}
+body[data-theme="sanji"] .dockbubble .navrow:hover,
+body[data-theme="sanji"] .sidebar .navrow:hover,
+body[data-theme="sanji"] .sidebar .child:hover{background:rgba(103,141,230,.22)!important;color:#fff!important}
+body[data-theme="sanji"] .sidebar .avatar{background:#678de6!important;color:#101521!important}
+body[data-theme="sanji"] .summary{background:linear-gradient(115deg,#3b4560,#252e40)!important;border-color:#586581!important}
+body[data-theme="sanji"] .summary .summaryvalue{color:#9db9ff!important}
+body[data-theme="sanji"] .modulecard,
+body[data-theme="sanji"] .foldercard,
+body[data-theme="sanji"] .panel,
+body[data-theme="sanji"] .stat,
+body[data-theme="sanji"] .history,
+body[data-theme="sanji"] .tablebox,
+body[data-theme="sanji"] .guide{background:linear-gradient(145deg,#2d374b,#202733)!important;border-color:#48556c!important}
+body[data-theme="sanji"] .modulecard:nth-child(3n+2),
+body[data-theme="sanji"] .foldercard:nth-child(3n+2){background:linear-gradient(145deg,#481e36,#2c1c29)!important;border-color:#703d58!important}
+body[data-theme="sanji"] .modulecard:nth-child(3n),
+body[data-theme="sanji"] .foldercard:nth-child(3n){background:linear-gradient(145deg,#343b49,#242a33)!important;border-color:#50596a!important}
+body[data-theme="sanji"] .modulecard:hover,
+body[data-theme="sanji"] .foldercard:hover{background:linear-gradient(145deg,#3b4a68,#2b3445)!important;border-color:#678de6!important}
+body[data-theme="sanji"] .tileicon,
+body[data-theme="sanji"] .modulecard .tileicon,
+body[data-theme="sanji"] .history .tileicon,
+body[data-theme="sanji"] .foldercard .tileicon,
+body[data-theme="sanji"] .guide .tileicon,
+body[data-theme="sanji"] .dockpophead .tileicon{background:#678de6!important;border-color:#91aaf0!important;color:#111827!important}
+body[data-theme="sanji"] .modulecard:nth-child(3n+2) .tileicon,
+body[data-theme="sanji"] .foldercard:nth-child(3n+2) .tileicon{background:#6c1838!important;border-color:#a25672!important;color:#fff!important}
+body[data-theme="sanji"] .modulecard:nth-child(3n) .tileicon,
+body[data-theme="sanji"] .foldercard:nth-child(3n) .tileicon{background:#4a4f67!important;border-color:#747b96!important;color:#fff!important}
+body[data-theme="sanji"] .tileicon svg{color:inherit!important;stroke:currentColor}
+body[data-theme="sanji"] .bankchart{background:linear-gradient(145deg,#303a50,#202733)!important}
+body[data-theme="sanji"] .donuthole{background:#171c26!important}
+body[data-theme="sanji"] .stepmetrics>div{background:#333c50!important;border-color:#59657e!important}
+body[data-theme="sanji"] .topbar{border-color:#2c3341!important}
+body[data-theme="sanji"] .searchbtn,
+body[data-theme="sanji"] .feedbackbtn{background:linear-gradient(145deg,#343d52,#1d232e)!important;border-color:#56617a!important}
+body[data-theme="sanji"] .searchbtn:hover,
+body[data-theme="sanji"] .feedbackbtn:hover{border-color:#678de6!important}
+body[data-theme="sanji"] dialog,
+body[data-theme="sanji"] .accountmenu,
+body[data-theme="sanji"] #modulemenu{background:#1c212b!important;border-color:#4d5870!important}
+body[data-theme="sanji"] .form input,
+body[data-theme="sanji"] .form textarea,
+body[data-theme="sanji"] .form select,
+body[data-theme="sanji"] .searchinput,
+body[data-theme="sanji"] .settingsrow input,
+body[data-theme="sanji"] .seriesrow input,
+body[data-theme="sanji"] .metricperiod select,
+body[data-theme="sanji"] .select{background:#151a22!important;border-color:#4c576d!important}
+body[data-theme="sanji"] .action,
+body[data-theme="sanji"] .smallbtn,
+body[data-theme="sanji"] .subtabs button{background:#2b3342!important;border-color:#53607a!important}
+body[data-theme="sanji"] .action.solid,
+body[data-theme="sanji"] .subtabs button.on{background:#678de6!important;color:#101521!important;border-color:#89a8ff!important}
+body[data-theme="sanji"] .day.checked,
+body[data-theme="sanji"] .day.checked:hover{background:#e4b91e!important;color:#252117!important;border-color:#f0cf42!important}
+body[data-theme="sanji"] .assistantpanel{background:linear-gradient(145deg,#303a50,#1d232d)!important;border-color:#596782!important}
+body[data-theme="sanji"] .assistantmsg{background:#3a455d!important}
+body[data-theme="sanji"] .assistantmsg.user{background:#e5e6e3!important;color:#25282d!important}
+body[data-theme="sanji"] .assistanttoggle{background:#678de6!important;color:#111827!important;border-color:#91aaf0!important}
+body[data-theme="sanji"] .assistanttoggle:hover{background:#84a3f1!important}
+body[data-theme="sanji"] .assistantform button,
+body[data-theme="sanji"] .assistantactions button:first-child{background:#678de6!important;color:#101521!important;border-color:#91aaf0!important}
+body[data-theme="sanji"] .assistantactions button,
+body[data-theme="sanji"] .assistantchoices button{background:#343e53!important;border-color:#5b6880!important}
+body[data-theme="sanji"] .modulemenu button:hover,
+body[data-theme="sanji"] .modulemenu button:focus-visible,
+body[data-theme="sanji"] .accountmenu button:hover{background:#343e53!important}
+</style>
 </body></html>
