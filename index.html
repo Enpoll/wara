@@ -2160,7 +2160,12 @@ function applyTheme(theme,animate=true){
   const next=data.theme==='luffy'?'Zoro':data.theme==='zoro'?'Sanji':'Luffy';
   themeLogo.title='Tema '+(data.theme==='luffy'?'Luffy':data.theme==='zoro'?'Zoro':'Sanji')+' · clic para cambiar a '+next;
   themeLogo.setAttribute('aria-label',themeLogo.title);
-  if(animate){document.body.classList.remove('theme-changing');void document.body.offsetWidth;document.body.classList.add('theme-changing');setTimeout(()=>document.body.classList.remove('theme-changing'),560)}
+  if(animate){
+    document.body.classList.remove('theme-changing','theme-transition-luffy','theme-transition-zoro','theme-transition-sanji');
+    void document.body.offsetWidth;
+    document.body.classList.add('theme-changing','theme-transition-'+data.theme);
+    setTimeout(()=>document.body.classList.remove('theme-changing','theme-transition-luffy','theme-transition-zoro','theme-transition-sanji'),820)
+  }
   save();if(animate)render();
 }
 applyTheme(data.theme,false);
@@ -2809,5 +2814,96 @@ body[data-theme="sanji"] .workspace{
   background:linear-gradient(145deg,rgba(12,12,13,.92),rgba(24,22,20,.88))!important
 }
 body[data-theme="sanji"] .sidebar{background:rgba(9,10,11,.96)!important;border-color:#292725!important}
+</style>
+<style>
+/* Short destination-specific theme transitions. */
+@media(prefers-reduced-motion:no-preference){
+  body.theme-transition-luffy::before,
+  body.theme-transition-luffy::after,
+  body.theme-transition-zoro::before,
+  body.theme-transition-zoro::after,
+  body.theme-transition-sanji::before,
+  body.theme-transition-sanji::after{
+    content:"";position:fixed;display:block;pointer-events:none;z-index:9999
+  }
+
+  /* Luffy: a quick red haki-like ripple with a straw-gold edge. */
+  body.theme-transition-luffy::before,
+  body.theme-transition-luffy::after{
+    width:min(46vmax,620px);height:min(46vmax,620px);left:50%;top:50%;border-radius:50%;
+    border:2px solid #ebcf59;box-shadow:0 0 0 18px #bb353b33,0 0 58px #bb353b88;
+    background:radial-gradient(circle,#bb353b 0 34%,#bb353bcc 52%,#bb353b00 73%);
+    transform:translate(-50%,-50%) scale(.04);opacity:0
+  }
+  body.theme-transition-luffy::before{animation:luffy-ripple 690ms cubic-bezier(.18,.72,.25,1) both}
+  body.theme-transition-luffy::after{animation:luffy-ripple 760ms 55ms cubic-bezier(.18,.72,.25,1) both}
+  @keyframes luffy-ripple{
+    0%{transform:translate(-50%,-50%) scale(.04);opacity:0}
+    12%{opacity:.95}
+    68%{opacity:.55}
+    100%{transform:translate(-50%,-50%) scale(1.9);opacity:0}
+  }
+
+  /* Zoro: the diagonal blade line lands, the page splits, then both halves slide open. */
+  body.theme-transition-zoro::before,
+  body.theme-transition-zoro::after{inset:0;opacity:0;filter:drop-shadow(0 0 13px #53dc3b)}
+  body.theme-transition-zoro::before{
+    background:linear-gradient(135deg,#111612 0 48.8%,#54df3b 49.25% 49.65%,#1a241d 50.1% 100%);
+    clip-path:polygon(50% 0,50% 0,50% 100%,50% 100%);
+    animation:zoro-cut-left 760ms cubic-bezier(.22,.72,.2,1) both
+  }
+  body.theme-transition-zoro::after{
+    background:linear-gradient(135deg,#1a241d 0 49.9%,#54df3b 50.35% 50.75%,#111612 51.2% 100%);
+    clip-path:polygon(50% 0,50% 0,50% 100%,50% 100%);
+    animation:zoro-cut-right 760ms cubic-bezier(.22,.72,.2,1) both
+  }
+  @keyframes zoro-cut-left{
+    0%{opacity:0;clip-path:polygon(50% 0,50% 0,50% 100%,50% 100%);transform:translateX(0)}
+    8%{opacity:1}
+    22%{opacity:1;clip-path:polygon(0 0,52% 0,48% 100%,0 100%);transform:translateX(0)}
+    48%{opacity:1;clip-path:polygon(0 0,52% 0,48% 100%,0 100%);transform:translateX(0)}
+    100%{opacity:0;clip-path:polygon(0 0,52% 0,48% 100%,0 100%);transform:translateX(-110%)}
+  }
+  @keyframes zoro-cut-right{
+    0%{opacity:0;clip-path:polygon(50% 0,50% 0,50% 100%,50% 100%);transform:translateX(0)}
+    8%{opacity:1}
+    22%{opacity:1;clip-path:polygon(52% 0,100% 0,100% 100%,48% 100%);transform:translateX(0)}
+    48%{opacity:1;clip-path:polygon(52% 0,100% 0,100% 100%,48% 100%);transform:translateX(0)}
+    100%{opacity:0;clip-path:polygon(52% 0,100% 0,100% 100%,48% 100%);transform:translateX(110%)}
+  }
+
+  /* Sanji: a tailored black curtain parts across a fine warm-gold seam. */
+  body.theme-transition-sanji::before,
+  body.theme-transition-sanji::after{inset:0;opacity:0;filter:drop-shadow(0 0 12px #d9b84e)}
+  body.theme-transition-sanji::before{
+    background:linear-gradient(180deg,#08090a 0 49.55%,#d9b84e 49.85% 50.15%,#121110 50.45% 100%);
+    clip-path:polygon(0 50%,100% 50%,100% 50%,0 50%);
+    animation:sanji-curtain-top 720ms cubic-bezier(.2,.74,.24,1) both
+  }
+  body.theme-transition-sanji::after{
+    background:linear-gradient(180deg,#121110 0 49.55%,#d9b84e 49.85% 50.15%,#08090a 50.45% 100%);
+    clip-path:polygon(0 50%,100% 50%,100% 50%,0 50%);
+    animation:sanji-curtain-bottom 720ms cubic-bezier(.2,.74,.24,1) both
+  }
+  @keyframes sanji-curtain-top{
+    0%{opacity:0;clip-path:polygon(0 50%,100% 50%,100% 50%,0 50%);transform:translateY(0)}
+    12%{opacity:1}
+    25%{opacity:1;clip-path:polygon(0 0,100% 0,100% 50%,0 50%)}
+    52%{opacity:1;clip-path:polygon(0 0,100% 0,100% 50%,0 50%)}
+    100%{opacity:0;clip-path:polygon(0 0,100% 0,100% 50%,0 50%);transform:translateY(-105%)}
+  }
+  @keyframes sanji-curtain-bottom{
+    0%{opacity:0;clip-path:polygon(0 50%,100% 50%,100% 50%,0 50%);transform:translateY(0)}
+    12%{opacity:1}
+    25%{opacity:1;clip-path:polygon(0 50%,100% 50%,100% 100%,0 100%)}
+    52%{opacity:1;clip-path:polygon(0 50%,100% 50%,100% 100%,0 100%)}
+    100%{opacity:0;clip-path:polygon(0 50%,100% 50%,100% 100%,0 100%);transform:translateY(105%)}
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  body.theme-transition-luffy::before,body.theme-transition-luffy::after,
+  body.theme-transition-zoro::before,body.theme-transition-zoro::after,
+  body.theme-transition-sanji::before,body.theme-transition-sanji::after{content:none!important}
+}
 </style>
 </body></html>
