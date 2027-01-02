@@ -1118,9 +1118,9 @@ function bankDistribution(t){
   const theme=document.body.dataset.theme;
   let available=t.total-t.saved;
   let parts=[
-    {label:'Disponible',value:Math.max(0,available),color:theme==='zoro'?'#45c62c':theme==='sanji'?'#678de6':'#536f85'},
-    {label:'Gastado',value:Math.max(0,t.expense),color:theme==='zoro'?'#93636c':theme==='sanji'?'#6c1838':'#50555b'},
-    {label:'Ahorrado',value:Math.max(0,t.saved),color:theme==='zoro'?'#638b62':theme==='sanji'?'#e4b91e':'#56796e'}
+    {label:'Disponible',value:Math.max(0,available),color:theme==='zoro'?'#45c62c':theme==='sanji'?'#678de6':theme==='luffy'?'#506CB5':'#536f85'},
+    {label:'Gastado',value:Math.max(0,t.expense),color:theme==='zoro'?'#93636c':theme==='sanji'?'#6c1838':theme==='luffy'?'#BB353B':'#50555b'},
+    {label:'Ahorrado',value:Math.max(0,t.saved),color:theme==='zoro'?'#638b62':theme==='sanji'?'#e4b91e':theme==='luffy'?'#DEBC6E':'#56796e'}
   ];
   let total=parts.reduce((n,p)=>n+p.value,0),angle=0;
   parts.forEach(p=>{p.percent=total?p.value/total*100:0;p.start=angle;angle+=p.percent;p.end=angle});
@@ -1145,7 +1145,8 @@ const chartColors=['#536f85','#56796e','#50555b','#8a705c','#74718a','#879060'];
 const chartPalettes={Wara:chartColors,Océano:['#426b83','#699da3','#7e8ca7','#597b78'],Tierra:['#8a705c','#a68b69','#74735d','#a5796e']};
 function metricChart(title,parts,note='',palette='Wara'){
   let themeColors=document.body.dataset.theme==='zoro'?['#45c62c','#638b62','#93636c','#8cae57','#45684a','#be8a4c']:
-    document.body.dataset.theme==='sanji'?['#678de6','#e4b91e','#6c1838','#b8bdbc','#4a4f67','#f0cf42']:null;
+    document.body.dataset.theme==='sanji'?['#678de6','#e4b91e','#6c1838','#b8bdbc','#4a4f67','#f0cf42']:
+    document.body.dataset.theme==='luffy'?['#506CB5','#BB353B','#EBCF59','#DEBC6E','#E9E4E7','#7888b8']:null;
   let colors=themeColors||(chartPalettes[palette]||chartColors);
   let total=parts.reduce((s,p)=>s+Math.max(0,Number(p.value)||0),0),at=0;
   let slices=parts.map((p,i)=>{
@@ -2592,5 +2593,168 @@ body[data-theme="sanji"] .assistantchoices button{background:#343e53!important;b
 body[data-theme="sanji"] .modulemenu button:hover,
 body[data-theme="sanji"] .modulemenu button:focus-visible,
 body[data-theme="sanji"] .accountmenu button:hover{background:#343e53!important}
+</style>
+<style>
+/* Luffy theme: deep charcoal, pirate red and sea blue with straw-gold accents. */
+body[data-theme="luffy"]{
+  --bg:#111214;--side:#141416;--soft:#24272d;--ink:#f4f1ed;--muted:#c5c1bd;
+  --line:#45474e;--hover:#343942;--active:#bb353b;
+  background:radial-gradient(ellipse at 75% 0%,#2b303c 0%,#1a1c22 43%,#101112 100%)!important;color:#f4f1ed
+}
+body[data-theme="luffy"] .workspace{background:rgba(16,17,20,.44)!important;color:#f4f1ed}
+body[data-theme="luffy"] .sidebar{background:rgba(15,16,18,.83)!important;border-color:#35363b!important}
+body[data-theme="luffy"] .dockbubble,
+body[data-theme="luffy"] .sidebar #custom,
+body[data-theme="luffy"] .sidebar .profilebtn{
+  background:linear-gradient(155deg,rgba(51,57,69,.94),rgba(25,27,32,.97))!important;
+  border-color:#555b69!important;color:#f5f2ed!important
+}
+body[data-theme="luffy"] .dockpop,
+body[data-theme="luffy"] .modulemenu,
+body[data-theme="luffy"] .accountmenu{
+  background:linear-gradient(145deg,#303540,#1c1e23)!important;border-color:#565b66!important;color:#f4f1ed!important
+}
+body[data-theme="luffy"] .dockpophead,
+body[data-theme="luffy"] .dockadd,
+body[data-theme="luffy"] .accountheading{border-color:#50525a!important}
+body[data-theme="luffy"] .dockpophead small,
+body[data-theme="luffy"] .dockempty,
+body[data-theme="luffy"] .dockadd{color:#d0ccc7!important}
+body[data-theme="luffy"] .dockbubble .navrow,
+body[data-theme="luffy"] .dockbubble #addmodule,
+body[data-theme="luffy"] .sidebar .navrow,
+body[data-theme="luffy"] .sidebar .child,
+body[data-theme="luffy"] .sidebar .footbtn{color:#e7e3de!important}
+body[data-theme="luffy"] .dockbubble .navrow.selected,
+body[data-theme="luffy"] .dockbubble .navrow.dockactive,
+body[data-theme="luffy"] .sidebar .navrow.selected,
+body[data-theme="luffy"] .sidebar .child.selected{background:#bb353b!important;color:#fff!important}
+body[data-theme="luffy"] .dockbubble .navrow:hover,
+body[data-theme="luffy"] .sidebar .navrow:hover,
+body[data-theme="luffy"] .sidebar .child:hover{background:rgba(187,53,59,.23)!important;color:#fff!important}
+body[data-theme="luffy"] .sidebar .avatar{background:#506cb5!important;color:#fff!important}
+
+body[data-theme="luffy"] .summary,
+body[data-theme="luffy"] .modulecard,
+body[data-theme="luffy"] .panel,
+body[data-theme="luffy"] .stat,
+body[data-theme="luffy"] .history,
+body[data-theme="luffy"] .tablebox,
+body[data-theme="luffy"] .guide,
+body[data-theme="luffy"] .foldercard{
+  --ink:#f4f1ed;--muted:#c9c5c0;--line:#50535c;--soft:#292c33;
+  color:#f4f1ed!important;border-color:#50535c!important;
+  background:linear-gradient(145deg,#29354b,#20252f)!important;box-shadow:0 8px 24px #0003
+}
+body[data-theme="luffy"] .summary{background:linear-gradient(115deg,#4a2932,#30303b)!important;border-color:#77434a!important}
+body[data-theme="luffy"] .modulecard:nth-child(3n+2),
+body[data-theme="luffy"] .foldercard:nth-child(3n+2){background:linear-gradient(145deg,#4a252d,#30232a)!important;border-color:#78434a!important}
+body[data-theme="luffy"] .modulecard:nth-child(3n),
+body[data-theme="luffy"] .foldercard:nth-child(3n){background:linear-gradient(145deg,#3c372c,#292b30)!important;border-color:#665b42!important}
+body[data-theme="luffy"] .modulecard:hover,
+body[data-theme="luffy"] .foldercard:hover{background:linear-gradient(145deg,#34466a,#293449)!important;border-color:#6682c4!important}
+body[data-theme="luffy"] .modulecard h3,
+body[data-theme="luffy"] .foldercard h3,
+body[data-theme="luffy"] .panel h3,
+body[data-theme="luffy"] .tablebox h3,
+body[data-theme="luffy"] .guide h3,
+body[data-theme="luffy"] .stat strong,
+body[data-theme="luffy"] .history b,
+body[data-theme="luffy"] .summary .hint,
+body[data-theme="luffy"] .summary .summarydetail,
+body[data-theme="luffy"] .modulecard .cardactivity b{color:#f5f2ed!important}
+body[data-theme="luffy"] .summary .summaryvalue{color:#ebcf59!important}
+body[data-theme="luffy"] .lead,
+body[data-theme="luffy"] .hint,
+body[data-theme="luffy"] .desc,
+body[data-theme="luffy"] .modulecard .desc,
+body[data-theme="luffy"] .foldercard p,
+body[data-theme="luffy"] .summarydetail,
+body[data-theme="luffy"] .noticebar,
+body[data-theme="luffy"] .cardactivity,
+body[data-theme="luffy"] .cardactivity time,
+body[data-theme="luffy"] .chartnote,
+body[data-theme="luffy"] .legendrow small{color:#d0ccc7!important}
+body[data-theme="luffy"] .tileicon,
+body[data-theme="luffy"] .modulecard .tileicon,
+body[data-theme="luffy"] .history .tileicon,
+body[data-theme="luffy"] .foldercard .tileicon,
+body[data-theme="luffy"] .guide .tileicon,
+body[data-theme="luffy"] .dockpophead .tileicon{background:#506cb5!important;border-color:#7890d0!important;color:#fff!important}
+body[data-theme="luffy"] .modulecard:nth-child(3n+2) .tileicon,
+body[data-theme="luffy"] .foldercard:nth-child(3n+2) .tileicon{background:#bb353b!important;border-color:#df686d!important;color:#fff!important}
+body[data-theme="luffy"] .modulecard:nth-child(3n) .tileicon,
+body[data-theme="luffy"] .foldercard:nth-child(3n) .tileicon{background:#ebcf59!important;border-color:#f6e182!important;color:#28241a!important}
+body[data-theme="luffy"] .tileicon svg{color:inherit!important;stroke:currentColor}
+body[data-theme="luffy"] .summarycell+.summarycell,
+body[data-theme="luffy"] .cardactivity,
+body[data-theme="luffy"] .historyrow+.historyrow,
+body[data-theme="luffy"] .record,
+body[data-theme="luffy"] .legendrow+.legendrow{border-color:#555861!important}
+body[data-theme="luffy"] .bankchart{background:linear-gradient(145deg,#30394b,#20252e)!important}
+body[data-theme="luffy"] .donuthole{background:#1b1e24!important;color:#f5f2ed!important;box-shadow:inset 0 0 0 1px #5d6270}
+body[data-theme="luffy"] .legendrow b,
+body[data-theme="luffy"] .legendrow strong{color:#f4f1ed!important}
+body[data-theme="luffy"] .legenddot{outline:1px solid #e9e4e7;outline-offset:2px}
+body[data-theme="luffy"] .stepmetrics>div{background:#333e56!important;border-color:#5d6c8a!important}
+body[data-theme="luffy"] .stepmetrics strong{color:#f4f1ed!important}
+body[data-theme="luffy"] .day.checked,
+body[data-theme="luffy"] .day.checked:hover{background:#ebcf59!important;color:#211f19!important;border-color:#f7e78d!important}
+body[data-theme="luffy"] .day:not(.checked){background:#252a34!important;color:#e7e3de!important;border-color:#777a83!important}
+
+body[data-theme="luffy"] .topbar{border-color:#34363c!important}
+body[data-theme="luffy"] .crumb,
+body[data-theme="luffy"] .crumb b{color:#e7e3de!important}
+body[data-theme="luffy"] .searchbtn,
+body[data-theme="luffy"] .feedbackbtn{background:linear-gradient(145deg,#343b4b,#20232a)!important;border-color:#565d6c!important;color:#f4f1ed!important}
+body[data-theme="luffy"] .searchbtn:hover,
+body[data-theme="luffy"] .feedbackbtn:hover{border-color:#506cb5!important}
+body[data-theme="luffy"] kbd{border-color:#626773!important;color:#f1eee7!important}
+body[data-theme="luffy"] dialog,
+body[data-theme="luffy"] .accountmenu,
+body[data-theme="luffy"] #modulemenu{background:#20232a!important;border-color:#565d6c!important;color:#f4f1ed!important}
+body[data-theme="luffy"] dialog h2,
+body[data-theme="luffy"] dialog h3{color:#f4f1ed!important}
+body[data-theme="luffy"] dialog label,
+body[data-theme="luffy"] dialog p,
+body[data-theme="luffy"] #confirmmessage{color:#d0ccc7!important}
+body[data-theme="luffy"] .form input,
+body[data-theme="luffy"] .form textarea,
+body[data-theme="luffy"] .form select,
+body[data-theme="luffy"] .searchinput,
+body[data-theme="luffy"] .settingsrow input,
+body[data-theme="luffy"] .seriesrow input,
+body[data-theme="luffy"] .metricperiod select,
+body[data-theme="luffy"] .select{background:#17191e!important;color:#f4f1ed!important;border-color:#515661!important}
+body[data-theme="luffy"] .action,
+body[data-theme="luffy"] .smallbtn,
+body[data-theme="luffy"] .subtabs button{background:#2d323d!important;color:#f4f1ed!important;border-color:#545b69!important}
+body[data-theme="luffy"] .action.solid,
+body[data-theme="luffy"] .subtabs button.on{background:#bb353b!important;color:#fff!important;border-color:#db6268!important}
+body[data-theme="luffy"] .logo{background:transparent!important;box-shadow:none!important;border-radius:0!important;width:49px;height:49px}
+body[data-theme="luffy"] .logo img{width:100%!important;height:100%!important;object-fit:contain;filter:drop-shadow(0 1px 2px #0008)}
+body[data-theme="luffy"] .modulemenu button:hover,
+body[data-theme="luffy"] .modulemenu button:focus-visible,
+body[data-theme="luffy"] .accountmenu button:hover{background:#393f4d!important}
+body[data-theme="luffy"] .modulemenu #menudelete{color:#ffb5b2!important}
+body[data-theme="luffy"] [id*="mugi"],body[data-theme="luffy"] [class*="mugi"]{accent-color:#ebcf59}
+body[data-theme="luffy"] .assistantpanel{background:linear-gradient(145deg,#30394b,#1e222b)!important;border-color:#596477!important;color:#f4f1ed!important}
+body[data-theme="luffy"] .assistanthead,body[data-theme="luffy"] .assistantform{border-color:#505663!important}
+body[data-theme="luffy"] .assistanthead small{color:#d0ccc7!important}
+body[data-theme="luffy"] .assistantclose{color:#f4f1ed!important}
+body[data-theme="luffy"] .assistantmsg{background:#3b465b!important;color:#f4f1ed!important}
+body[data-theme="luffy"] .assistantmsg.user{background:#e9e4e7!important;color:#242326!important}
+body[data-theme="luffy"] .assistanttoggle{background:#bb353b!important;color:#fff!important;border-color:#df686d!important}
+body[data-theme="luffy"] .assistanttoggle:hover{background:#d1484f!important}
+body[data-theme="luffy"] .assistantform input{background:#17191e!important;border-color:#515661!important;color:#f4f1ed!important}
+body[data-theme="luffy"] .assistantform input::placeholder{color:#b9b6b2!important}
+body[data-theme="luffy"] .assistantform button,
+body[data-theme="luffy"] .assistantactions button:first-child{background:#bb353b!important;color:#fff!important;border-color:#db6268!important}
+body[data-theme="luffy"] .assistantactions button,
+body[data-theme="luffy"] .assistantchoices button{background:#30394b!important;color:#f4f1ed!important;border-color:#596477!important}
+body[data-theme="luffy"] .modulemenu button:hover,
+body[data-theme="luffy"] .modulemenu button:focus-visible,
+body[data-theme="luffy"] .accountmenu button:hover{background:#393f4d!important}
+@media(prefers-reduced-motion:no-preference){body[data-theme="luffy"] .modulecard,body[data-theme="luffy"] .panel,body[data-theme="luffy"] .foldercard{transition:background .24s ease,border-color .24s ease,color .24s ease,box-shadow .24s ease}}
 </style>
 </body></html>
