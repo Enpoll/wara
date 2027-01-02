@@ -2780,25 +2780,46 @@ body[data-theme="luffy"] .accountmenu button:hover{background:#393f4d!important}
 @media(prefers-reduced-motion:no-preference){body[data-theme="luffy"] .modulecard,body[data-theme="luffy"] .panel,body[data-theme="luffy"] .foldercard{transition:background .24s ease,border-color .24s ease,color .24s ease,box-shadow .24s ease}}
 </style>
 <style>
-/* Straw-hat refinement: black sidebar, red navigation island, muted straw-gold workspace. */
+/* Straw-hat refinement: a red navigation rail, woven straw workspace, and blue module cards. */
 body[data-theme="luffy"]{
   --bg:#ad975a;--side:#111214;--soft:#252831;--line:#4b4d53;--active:#bb353b;
   background:#111214!important
 }
-body[data-theme="luffy"] .workspace{background:linear-gradient(145deg,#aa9458,#9b854c)!important;color:#211d16!important}
-body[data-theme="luffy"] .sidebar{background:#101113!important;border-color:#08090a!important;box-shadow:1px 0 0 #ffffff10}
+body[data-theme="luffy"] .workspace{
+  background-image:
+    repeating-linear-gradient(168deg,transparent 0 12px,rgba(91,68,29,.105) 12px 13px,rgba(255,239,177,.075) 14px 15px,transparent 16px 29px),
+    repeating-linear-gradient(12deg,rgba(255,247,213,.035) 0 1px,transparent 1px 18px),
+    radial-gradient(ellipse at 75% 0%,rgba(239,220,154,.24),transparent 58%),
+    linear-gradient(145deg,#b5a064,#a28c53)!important;
+  background-attachment:fixed!important;color:#211d16!important
+}
+body[data-theme="luffy"] .sidebar{background:linear-gradient(180deg,#c13a41,#a92d35 48%,#85232b)!important;border-color:#762027!important;box-shadow:1px 0 0 #f1a09a33}
 body[data-theme="luffy"] .dockbubble{
-  background:linear-gradient(155deg,#a82e35,#741c23)!important;
-  border-color:#cf565b!important;box-shadow:0 7px 23px #0005,inset 0 1px 0 #ffffff2b!important
+  background:transparent!important;
+  border-color:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important
 }
 body[data-theme="luffy"] .dockbubble .navrow,
 body[data-theme="luffy"] .dockbubble #addmodule{color:#fff8ef!important}
 body[data-theme="luffy"] .dockbubble .navrow.selected,
-body[data-theme="luffy"] .dockbubble .navrow.dockactive{background:#e4e4e8!important;color:#202126!important}
-body[data-theme="luffy"] .dockbubble .navrow:hover{background:#c34a50!important;color:#fff!important}
+body[data-theme="luffy"] .dockbubble .navrow.dockactive{background:#7e2028!important;color:#fff!important;box-shadow:inset 0 0 0 1px #ec8a8d66}
+body[data-theme="luffy"] .dockbubble .navrow:hover,
+body[data-theme="luffy"] .dockbubble #addmodule:hover{background:#d64d54!important;color:#fff!important}
 body[data-theme="luffy"] .sidebar #custom,
-body[data-theme="luffy"] .sidebar .profilebtn{background:#202329!important;border-color:#41454c!important}
+body[data-theme="luffy"] .sidebar .profilebtn{background:#92252d!important;border-color:#e17a7f!important;color:#fff!important}
 body[data-theme="luffy"] .sidebar .avatar{background:#506cb5!important;color:#fff!important}
+body[data-theme="luffy"] .modulecard,
+body[data-theme="luffy"] .foldercard{background:linear-gradient(145deg,#344b7c,#293d68)!important;border-color:#5c76ad!important;color:#f7f5ef!important;box-shadow:0 8px 22px #202e4b24}
+body[data-theme="luffy"] .modulecard:hover,
+body[data-theme="luffy"] .foldercard:hover{background:linear-gradient(145deg,#3b568d,#304777)!important;border-color:#8298ca!important}
+body[data-theme="luffy"] .modulecard h3,
+body[data-theme="luffy"] .foldercard h3{color:#fffaf0!important}
+body[data-theme="luffy"] .modulecard .desc,
+body[data-theme="luffy"] .foldercard p,
+body[data-theme="luffy"] .modulecard .cardactivity,
+body[data-theme="luffy"] .modulecard .cardactivity time{color:#dce4f5!important}
+body[data-theme="luffy"] .modulecard .cardactivity{border-color:#8292b5!important}
+body[data-theme="luffy"] .modulecard .tileicon,
+body[data-theme="luffy"] .foldercard .tileicon{background:#ebcf59!important;border-color:#f6e182!important;color:#28241a!important}
 body[data-theme="luffy"] .intro h1,
 body[data-theme="luffy"] .intro .eyebrow,
 body[data-theme="luffy"] .intro .lead,
