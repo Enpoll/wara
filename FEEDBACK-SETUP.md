@@ -23,6 +23,10 @@ on conflict (email) do nothing;
 7. El Project URL y la publishable key del proyecto se configuran en el frontend como claves públicas. No agregues una secret key al repositorio.
 8. Cuando la tabla y la función estén desplegadas, un cambio a `main` publicará la conexión.
 
+## Recuperar la contraseña del administrador
+
+En Authentication → URL Configuration, añade `https://enpoll.github.io/wara/` a Redirect URLs. En la pantalla de acceso, escribe el correo de la cuenta y pulsa «¿Olvidaste tu contraseña?». El enlace de Supabase vuelve a Wara para guardar una contraseña nueva. Supabase no confirma si la cuenta existe en la respuesta de recuperación; revisa también spam.
+
 ## Usar el panel
 
 En Wara, abre Comentarios → Acceso de administración e inicia sesión con el correo invitado. El panel permite leer los últimos mensajes y cambiar su estado a Nuevo, En revisión, Atendido o Archivado. Cerrar la ventana cierra la sesión del panel en ese navegador.

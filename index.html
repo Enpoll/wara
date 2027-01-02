@@ -399,8 +399,9 @@ h1{font-size:clamp(38px,4vw,58px)}h2{font-size:23px}h3{font-size:19px}
 <label class="feedbacktrap" aria-hidden="true">No completar<input name="website" tabindex="-1" autocomplete="off"></label>
 <button class="action solid" id="feedbacksubmit">Enviar comentario</button><button type="button" class="smallbtn" id="feedbackadminopen">Acceso de administración</button></form></dialog>
 <dialog id="feedbackadmindlg" aria-labelledby="feedbackadmintitle"><div class="dialogtop"><h2 id="feedbackadmintitle">Bandeja de comentarios</h2><button type="button" class="iconbtn" onclick="document.getElementById('feedbackadmindlg').close()" aria-label="Cerrar">×</button></div>
-<form id="feedbackadminlogin" class="form"><p class="hint">Acceso privado para administrar los mensajes de Wara.</p><label>Correo<input name="email" type="email" required autocomplete="username"></label><label>Contraseña<input name="password" type="password" required autocomplete="current-password"></label><button class="action solid">Iniciar sesión</button><p class="hint" id="feedbackadminnotice" role="status"></p></form>
+<form id="feedbackadminlogin" class="form"><p class="hint">Acceso privado para administrar los mensajes de Wara.</p><label>Correo<input name="email" type="email" required autocomplete="username"></label><label>Contraseña<input name="password" type="password" required autocomplete="current-password"></label><button class="action solid">Iniciar sesión</button><button type="button" class="smallbtn" id="feedbackforgot">¿Olvidaste tu contraseña?</button><p class="hint" id="feedbackadminnotice" role="status"></p></form>
 <section id="feedbackadminpanel" hidden><div class="sectionhead"><p class="hint" id="feedbackadminidentity"></p><button class="smallbtn" type="button" id="feedbackadminlogout">Cerrar sesión</button></div><div id="feedbackadminlist" class="feedbackadminlist"></div></section></dialog>
+<dialog id="feedbacknewpassworddlg" aria-labelledby="feedbacknewpasswordtitle"><div class="dialogtop"><h2 id="feedbacknewpasswordtitle">Crea una contraseña nueva</h2></div><form id="feedbacknewpasswordform" class="form"><label>Nueva contraseña<input name="password" type="password" required minlength="8" autocomplete="new-password"></label><label>Confirma la contraseña<input name="confirm" type="password" required minlength="8" autocomplete="new-password"></label><button class="action solid">Guardar contraseña</button><p class="hint" id="feedbacknewpasswordnotice" role="status"></p></form></dialog>
 <style>
 .feedbackbtn{display:flex;align-items:center;gap:7px;padding:8px 10px;border:1px solid var(--line);border-radius:22px;color:#c3c6c5}
 .feedbackbtn:hover{background:#ffffff0d}.feedbackbtn svg{width:17px;height:17px}
@@ -1348,6 +1349,32 @@ async function feedbackAdminLogin(e){
   }catch{feedbackAdminMessage('No se pudo iniciar sesión. Revisa tus datos o los permisos de administrador.')}
   finally{submit.disabled=false}
 }
+let feedbackRecoveryToken='';
+async function requestFeedbackPasswordReset(){
+  const email=$('feedbackadminlogin').elements.email.value.trim();
+  if(!email){feedbackAdminMessage('Escribe primero el correo de tu cuenta.');$('feedbackadminlogin').elements.email.focus();return}
+  const button=$('feedbackforgot');button.disabled=true;feedbackAdminMessage('Enviando enlace…');
+  try{
+    const redirectTo=location.origin+location.pathname;
+    const res=await fetch(feedbackApi('/auth/v1/recover?redirect_to='+encodeURIComponent(redirectTo)),{method:'POST',headers:{apikey:WARA_FEEDBACK_CONFIG.publishableKey,'Content-Type':'application/json'},body:JSON.stringify({email})});
+    if(!res.ok)throw Error();
+    feedbackAdminMessage('Si existe una cuenta con ese correo, recibirás un enlace para restablecer la contraseña. Revisa también spam.');
+  }catch{feedbackAdminMessage('No se pudo enviar el enlace. Inténtalo de nuevo más tarde.')}
+  finally{button.disabled=false}
+}
+async function saveFeedbackPassword(e){
+  e.preventDefault();const form=e.currentTarget,notice=$('feedbacknewpasswordnotice');
+  const password=form.elements.password.value;
+  if(password.length<8){notice.textContent='Usa al menos 8 caracteres.';return}
+  if(password!==form.elements.confirm.value){notice.textContent='Las contraseñas no coinciden.';return}
+  const button=form.querySelector('button');button.disabled=true;notice.textContent='Guardando…';
+  try{
+    const res=await fetch(feedbackApi('/auth/v1/user'),{method:'PUT',headers:{apikey:WARA_FEEDBACK_CONFIG.publishableKey,Authorization:'Bearer '+feedbackRecoveryToken,'Content-Type':'application/json'},body:JSON.stringify({password})});
+    if(!res.ok)throw Error();
+    feedbackRecoveryToken='';form.reset();$('feedbacknewpassworddlg').close();$('feedbackadmindlg').showModal();feedbackAdminMessage('Contraseña actualizada. Ya puedes iniciar sesión.');
+  }catch{notice.textContent='El enlace pudo vencer o ya se usó. Solicita uno nuevo e inténtalo otra vez.'}
+  finally{button.disabled=false}
+}
 async function loadFeedbackAdmin(){
   let list=$('feedbackadminlist');list.textContent='Cargando mensajes…';
   try{
@@ -1364,8 +1391,14 @@ async function updateFeedbackStatus(id,status){
 }
 function feedbackAdminLogout(){feedbackAdminSession=null;$('feedbackadminpanel').hidden=true;$('feedbackadminlogin').hidden=false;$('feedbackadminlogin').reset();feedbackAdminMessage('Sesión cerrada.')}
 $('feedbackadminlogin').onsubmit=feedbackAdminLogin;
+$('feedbackforgot').onclick=requestFeedbackPasswordReset;
+$('feedbacknewpasswordform').onsubmit=saveFeedbackPassword;
 $('feedbackadminlogout').onclick=feedbackAdminLogout;
 $('feedbackadmindlg').addEventListener('close',()=>{if(feedbackAdminSession)feedbackAdminLogout()});
+const recoveryParams=new URLSearchParams(location.hash.slice(1));
+if(recoveryParams.get('type')==='recovery'&&recoveryParams.get('access_token')){
+  feedbackRecoveryToken=recoveryParams.get('access_token');history.replaceState(null,'',location.pathname+location.search);$('feedbacknewpassworddlg').showModal();
+}
 
 // Local command assistant. Commands are reviewed before any workspace changes.
 function normalizeWaraCommand(s) {
