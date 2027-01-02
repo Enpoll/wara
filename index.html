@@ -497,7 +497,7 @@ const initial=()=>({space:'Wara',person:'Invitado',names:{},currency:'USD',entri
 let data=initial(),page='home',sub=-1,expanded=new Set(),closed=false,week=0,editing=null;
 try{let d=JSON.parse(localStorage.getItem(key));if(d&&Array.isArray(d.entries)&&Array.isArray(d.savings)&&Array.isArray(d.projects)&&Array.isArray(d.history)&&Array.isArray(d.exercises)&&d.days&&d.names)data={...initial(),...d}}catch{}
 if(['Atlas','Zona P'].includes(data.space)){data.space='Wara';try{localStorage.setItem(key,JSON.stringify(data))}catch{}}
-data.theme=data.theme==='zoro'?'zoro':'luffy';
+data.theme=['zoro','sanji'].includes(data.theme)?data.theme:'luffy';
 data.customModules=Array.isArray(data.customModules)?data.customModules:[];
 data.customNotes=Array.isArray(data.customNotes)?data.customNotes:[];
 data.customModules.filter(m=>m&&typeof m.id==='string'&&typeof m.name==='string'&&Array.isArray(m.children)&&m.children.every(c=>typeof c==='string')).forEach(m=>modules.push({...m,icon:'grid'}));
@@ -1115,12 +1115,12 @@ function bindTables(){
 }
 
 function bankDistribution(t){
-  const zoro=document.body.dataset.theme==='zoro';
+  const theme=document.body.dataset.theme;
   let available=t.total-t.saved;
   let parts=[
-    {label:'Disponible',value:Math.max(0,available),color:zoro?'#45c62c':'#536f85'},
-    {label:'Gastado',value:Math.max(0,t.expense),color:zoro?'#93636c':'#50555b'},
-    {label:'Ahorrado',value:Math.max(0,t.saved),color:zoro?'#638b62':'#56796e'}
+    {label:'Disponible',value:Math.max(0,available),color:theme==='zoro'?'#45c62c':theme==='sanji'?'#678de6':'#536f85'},
+    {label:'Gastado',value:Math.max(0,t.expense),color:theme==='zoro'?'#93636c':theme==='sanji'?'#6c1838':'#50555b'},
+    {label:'Ahorrado',value:Math.max(0,t.saved),color:theme==='zoro'?'#638b62':theme==='sanji'?'#e4b91e':'#56796e'}
   ];
   let total=parts.reduce((n,p)=>n+p.value,0),angle=0;
   parts.forEach(p=>{p.percent=total?p.value/total*100:0;p.start=angle;angle+=p.percent;p.end=angle});
@@ -1144,7 +1144,9 @@ let projectPeriod='month';
 const chartColors=['#536f85','#56796e','#50555b','#8a705c','#74718a','#879060'];
 const chartPalettes={Wara:chartColors,Océano:['#426b83','#699da3','#7e8ca7','#597b78'],Tierra:['#8a705c','#a68b69','#74735d','#a5796e']};
 function metricChart(title,parts,note='',palette='Wara'){
-  let colors=document.body.dataset.theme==='zoro'?['#45c62c','#638b62','#93636c','#8cae57','#45684a','#be8a4c']:(chartPalettes[palette]||chartColors);
+  let themeColors=document.body.dataset.theme==='zoro'?['#45c62c','#638b62','#93636c','#8cae57','#45684a','#be8a4c']:
+    document.body.dataset.theme==='sanji'?['#678de6','#e4b91e','#6c1838','#b8bdbc','#4a4f67','#f0cf42']:null;
+  let colors=themeColors||(chartPalettes[palette]||chartColors);
   let total=parts.reduce((s,p)=>s+Math.max(0,Number(p.value)||0),0),at=0;
   let slices=parts.map((p,i)=>{
     let start=at;at+=total?Math.max(0,Number(p.value)||0)/total*100:0;
@@ -2150,16 +2152,18 @@ function validWaraWorkspace(w){
 initWaraAssistant();
 const themeLogo=$('themeToggle'),luffyLogo=themeLogo.querySelector('img').src;
 function applyTheme(theme,animate=true){
-  data.theme=theme==='zoro'?'zoro':'luffy';document.body.dataset.theme=data.theme;
-  const image=themeLogo.querySelector('img');image.src=data.theme==='zoro'?'zoro-jollyroger.png':luffyLogo;
-  image.alt=data.theme==='zoro'?'Jolly Roger de Zoro':'Jolly Roger de los sombrero de paja';
-  themeLogo.title=data.theme==='zoro'?'Tema Zoro · clic para cambiar a Luffy':'Tema Luffy · clic para cambiar a Zoro';
+  data.theme=['zoro','sanji'].includes(theme)?theme:'luffy';document.body.dataset.theme=data.theme;
+  const image=themeLogo.querySelector('img');
+  image.src=data.theme==='zoro'?'zoro-jollyroger.png':data.theme==='sanji'?'sanji-jollyroger.png':luffyLogo;
+  image.alt=data.theme==='zoro'?'Jolly Roger de Zoro':data.theme==='sanji'?'Jolly Roger de Sanji':'Jolly Roger de los sombrero de paja';
+  const next=data.theme==='luffy'?'Zoro':data.theme==='zoro'?'Sanji':'Luffy';
+  themeLogo.title='Tema '+(data.theme==='luffy'?'Luffy':data.theme==='zoro'?'Zoro':'Sanji')+' · clic para cambiar a '+next;
   themeLogo.setAttribute('aria-label',themeLogo.title);
   if(animate){document.body.classList.remove('theme-changing');void document.body.offsetWidth;document.body.classList.add('theme-changing');setTimeout(()=>document.body.classList.remove('theme-changing'),560)}
   save();if(animate)render();
 }
 applyTheme(data.theme,false);
-themeLogo.onclick=()=>applyTheme(data.theme==='zoro'?'luffy':'zoro');
+themeLogo.onclick=()=>applyTheme(data.theme==='luffy'?'zoro':data.theme==='zoro'?'sanji':'luffy');
 themeLogo.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();themeLogo.click()}};
 render();
 </script>
@@ -2337,5 +2341,166 @@ body[data-theme="zoro"] .assistantactions button:first-child{background:#42bd2c!
 body[data-theme="zoro"] .assistantactions button,
 body[data-theme="zoro"] .assistantchoices button{background:#2c3c2e!important;color:#eff4ec!important;border-color:#58705a!important}
 @media(prefers-reduced-motion:no-preference){body[data-theme="zoro"] .modulecard,body[data-theme="zoro"] .panel,body[data-theme="zoro"] .foldercard{transition:background .24s ease,border-color .24s ease,color .24s ease,box-shadow .24s ease}}
+</style>
+<style>
+/* Sanji theme: slate, chef whites, gold, lemon and burgundy accents. */
+body[data-theme="sanji"]{
+  --bg:#191b20;--side:#15171d;--soft:#2a2e38;--ink:#f4f3ed;--muted:#c4c4c1;
+  --line:#4d5261;--hover:#373d4d;--active:#4a4f67;
+  background:radial-gradient(ellipse at 75% 0%,#34394b 0%,#22252d 43%,#17191e 100%)!important;color:#f4f3ed
+}
+body[data-theme="sanji"] .workspace{background:rgba(23,25,31,.48)!important;color:#f4f3ed}
+body[data-theme="sanji"] .sidebar{background:rgba(20,22,29,.78)!important;border-color:#424757!important}
+body[data-theme="sanji"] .dockbubble,
+body[data-theme="sanji"] .sidebar #custom,
+body[data-theme="sanji"] .sidebar .profilebtn{
+  background:linear-gradient(155deg,rgba(74,79,103,.92),rgba(38,43,53,.96))!important;
+  border-color:#686d83!important;color:#f6f5ef!important
+}
+body[data-theme="sanji"] .dockpop,
+body[data-theme="sanji"] .modulemenu,
+body[data-theme="sanji"] .accountmenu{
+  background:linear-gradient(145deg,rgba(61,66,85,.98),rgba(35,39,48,.99))!important;
+  border-color:#656b80!important;color:#f4f3ed!important
+}
+body[data-theme="sanji"] .dockpophead,
+body[data-theme="sanji"] .dockadd,
+body[data-theme="sanji"] .accountheading{border-color:#666b7c!important}
+body[data-theme="sanji"] .dockpophead small,
+body[data-theme="sanji"] .dockempty,
+body[data-theme="sanji"] .dockadd{color:#d5d4ce!important}
+body[data-theme="sanji"] .dockbubble .navrow,
+body[data-theme="sanji"] .dockbubble #addmodule,
+body[data-theme="sanji"] .sidebar .navrow,
+body[data-theme="sanji"] .sidebar .child,
+body[data-theme="sanji"] .sidebar .footbtn{color:#e4e3de!important}
+body[data-theme="sanji"] .dockbubble .navrow.selected,
+body[data-theme="sanji"] .dockbubble .navrow.dockactive,
+body[data-theme="sanji"] .sidebar .navrow.selected,
+body[data-theme="sanji"] .sidebar .child.selected{background:#e4b91e!important;color:#25231d!important}
+body[data-theme="sanji"] .sidebar .navrow:hover,
+body[data-theme="sanji"] .sidebar .child:hover,
+body[data-theme="sanji"] .dockbubble .navrow:hover{background:rgba(228,185,30,.18)!important;color:#fff!important}
+body[data-theme="sanji"] .sidebar .avatar{background:#e4b91e!important;color:#292620!important}
+
+body[data-theme="sanji"] .summary,
+body[data-theme="sanji"] .modulecard,
+body[data-theme="sanji"] .panel,
+body[data-theme="sanji"] .stat,
+body[data-theme="sanji"] .history,
+body[data-theme="sanji"] .tablebox,
+body[data-theme="sanji"] .guide,
+body[data-theme="sanji"] .foldercard{
+  --ink:#f5f3ed;--muted:#cfceca;--line:#555b6a;--soft:#343946;
+  color:#f5f3ed!important;border-color:#555b6a!important;
+  background:linear-gradient(145deg,#363b4c,#292e38)!important;
+  box-shadow:0 8px 24px rgba(0,0,0,.14)
+}
+body[data-theme="sanji"] .summary{background:linear-gradient(115deg,#4a4f67,#323747)!important;border-color:#74798d!important}
+body[data-theme="sanji"] .modulecard:nth-child(3n+2),
+body[data-theme="sanji"] .foldercard:nth-child(3n+2){background:linear-gradient(145deg,#402632,#2f252b)!important;border-color:#66404c!important}
+body[data-theme="sanji"] .modulecard:nth-child(3n),
+body[data-theme="sanji"] .foldercard:nth-child(3n){background:linear-gradient(145deg,#3b3b34,#2d3034)!important;border-color:#5b5a4d!important}
+body[data-theme="sanji"] .modulecard:hover,
+body[data-theme="sanji"] .foldercard:hover{background:linear-gradient(145deg,#4a4f67,#393f50)!important;border-color:#858ba0!important}
+body[data-theme="sanji"] .modulecard h3,
+body[data-theme="sanji"] .foldercard h3,
+body[data-theme="sanji"] .panel h3,
+body[data-theme="sanji"] .tablebox h3,
+body[data-theme="sanji"] .guide h3,
+body[data-theme="sanji"] .stat strong,
+body[data-theme="sanji"] .history b,
+body[data-theme="sanji"] .summary .hint,
+body[data-theme="sanji"] .summary .summarydetail,
+body[data-theme="sanji"] .modulecard .cardactivity b{color:#f6f4ed!important}
+body[data-theme="sanji"] .summary .summaryvalue{color:#f0d44a!important}
+body[data-theme="sanji"] .lead,
+body[data-theme="sanji"] .hint,
+body[data-theme="sanji"] .desc,
+body[data-theme="sanji"] .modulecard .desc,
+body[data-theme="sanji"] .foldercard p,
+body[data-theme="sanji"] .summarydetail,
+body[data-theme="sanji"] .noticebar,
+body[data-theme="sanji"] .cardactivity,
+body[data-theme="sanji"] .cardactivity time,
+body[data-theme="sanji"] .chartnote,
+body[data-theme="sanji"] .legendrow small{color:#d0cfca!important}
+body[data-theme="sanji"] .tileicon,
+body[data-theme="sanji"] .modulecard .tileicon,
+body[data-theme="sanji"] .history .tileicon,
+body[data-theme="sanji"] .foldercard .tileicon,
+body[data-theme="sanji"] .guide .tileicon,
+body[data-theme="sanji"] .dockpophead .tileicon{
+  background:#e4b91e!important;border-color:#f0cf42!important;color:#292720!important
+}
+body[data-theme="sanji"] .tileicon svg{color:#292720!important;stroke:currentColor}
+body[data-theme="sanji"] .summarycell+.summarycell,
+body[data-theme="sanji"] .cardactivity,
+body[data-theme="sanji"] .historyrow+.historyrow,
+body[data-theme="sanji"] .record,
+body[data-theme="sanji"] .legendrow+.legendrow{border-color:#626778!important}
+body[data-theme="sanji"] .bankchart{background:linear-gradient(145deg,#363b4c,#272b35)!important}
+body[data-theme="sanji"] .donut{box-shadow:0 0 0 1px #a7a9ae,0 8px 23px #0004}
+body[data-theme="sanji"] .donuthole{background:#252a34!important;color:#f5f3ed!important;box-shadow:inset 0 0 0 1px #73798b}
+body[data-theme="sanji"] .legendrow b,
+body[data-theme="sanji"] .legendrow strong{color:#f5f3ed!important}
+body[data-theme="sanji"] .legenddot{outline:1px solid #e7e2d2;outline-offset:2px}
+body[data-theme="sanji"] .stepmetrics>div{background:#4a4f67!important;border-color:#7c8194!important}
+body[data-theme="sanji"] .stepmetrics strong{color:#f5f3ed!important}
+body[data-theme="sanji"] .day.checked,
+body[data-theme="sanji"] .day.checked:hover{background:#f0cf42!important;color:#29251a!important;border-color:#fff17a!important}
+body[data-theme="sanji"] .day:not(.checked){background:#292e38!important;color:#e7e5dc!important;border-color:#858797!important}
+
+body[data-theme="sanji"] .topbar{border-color:#454a58!important}
+body[data-theme="sanji"] .crumb,
+body[data-theme="sanji"] .crumb b{color:#e2e1dc!important}
+body[data-theme="sanji"] .searchbtn,
+body[data-theme="sanji"] .feedbackbtn{background:linear-gradient(145deg,rgba(74,79,103,.94),rgba(40,45,56,.97))!important;border-color:#74798d!important;color:#f4f3ed!important}
+body[data-theme="sanji"] .searchbtn:hover,
+body[data-theme="sanji"] .feedbackbtn:hover{border-color:#e4b91e!important;background:#41475c!important}
+body[data-theme="sanji"] kbd{border-color:#7d8291!important;color:#f1eee2!important}
+body[data-theme="sanji"] dialog,
+body[data-theme="sanji"] .accountmenu,
+body[data-theme="sanji"] #modulemenu{background:#292e39!important;border-color:#666c80!important;color:#f4f3ed!important}
+body[data-theme="sanji"] dialog h2,
+body[data-theme="sanji"] dialog h3{color:#f4f3ed!important}
+body[data-theme="sanji"] dialog label,
+body[data-theme="sanji"] dialog p,
+body[data-theme="sanji"] #confirmmessage{color:#d0cfca!important}
+body[data-theme="sanji"] .form input,
+body[data-theme="sanji"] .form textarea,
+body[data-theme="sanji"] .form select,
+body[data-theme="sanji"] .searchinput,
+body[data-theme="sanji"] .settingsrow input,
+body[data-theme="sanji"] .seriesrow input,
+body[data-theme="sanji"] .metricperiod select,
+body[data-theme="sanji"] .select{background:#20242c!important;color:#f4f3ed!important;border-color:#666c80!important}
+body[data-theme="sanji"] .action,
+body[data-theme="sanji"] .smallbtn,
+body[data-theme="sanji"] .subtabs button{background:#3e4354!important;color:#f4f3ed!important;border-color:#6c7182!important}
+body[data-theme="sanji"] .action.solid,
+body[data-theme="sanji"] .subtabs button.on{background:#e4b91e!important;color:#29251a!important;border-color:#f0cf42!important}
+body[data-theme="sanji"] .logo{background:transparent!important;box-shadow:none!important;border-radius:0!important;width:49px;height:49px}
+body[data-theme="sanji"] .logo img{width:100%!important;height:100%!important;object-fit:contain;filter:drop-shadow(0 1px 2px #0008)}
+body[data-theme="sanji"] .modulemenu button:hover,
+body[data-theme="sanji"] .modulemenu button:focus-visible,
+body[data-theme="sanji"] .accountmenu button:hover{background:#484e61!important}
+body[data-theme="sanji"] .modulemenu #menudelete{color:#ffc0c1!important}
+body[data-theme="sanji"] [id*="mugi"],body[data-theme="sanji"] [class*="mugi"]{accent-color:#e4b91e}
+body[data-theme="sanji"] .assistantpanel{background:linear-gradient(145deg,#3b4053,#252a34)!important;border-color:#73798e!important;color:#f4f3ed!important}
+body[data-theme="sanji"] .assistanthead,body[data-theme="sanji"] .assistantform{border-color:#666c80!important}
+body[data-theme="sanji"] .assistanthead small{color:#d0cfca!important}
+body[data-theme="sanji"] .assistantclose{color:#f4f3ed!important}
+body[data-theme="sanji"] .assistantmsg{background:#4a4f67!important;color:#f4f3ed!important}
+body[data-theme="sanji"] .assistantmsg.user{background:#f0eee6!important;color:#292b31!important}
+body[data-theme="sanji"] .assistanttoggle{background:#e4b91e!important;color:#29251a!important;border-color:#f0cf42!important}
+body[data-theme="sanji"] .assistanttoggle:hover{background:#f0cf42!important}
+body[data-theme="sanji"] .assistantform input{background:#20242c!important;border-color:#666c80!important;color:#f4f3ed!important}
+body[data-theme="sanji"] .assistantform input::placeholder{color:#babbbd!important}
+body[data-theme="sanji"] .assistantform button,
+body[data-theme="sanji"] .assistantactions button:first-child{background:#e4b91e!important;color:#29251a!important;border-color:#f0cf42!important}
+body[data-theme="sanji"] .assistantactions button,
+body[data-theme="sanji"] .assistantchoices button{background:#41475c!important;color:#f4f3ed!important;border-color:#74798d!important}
+@media(prefers-reduced-motion:no-preference){body[data-theme="sanji"] .modulecard,body[data-theme="sanji"] .panel,body[data-theme="sanji"] .foldercard{transition:background .24s ease,border-color .24s ease,color .24s ease,box-shadow .24s ease}}
 </style>
 </body></html>

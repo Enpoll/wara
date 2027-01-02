@@ -28,6 +28,7 @@ jobs:
           mkdir _site
           cp index.html _site/index.html
           cp zoro-jollyroger.png _site/zoro-jollyroger.png
+          cp sanji-jollyroger.png _site/sanji-jollyroger.png
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site
